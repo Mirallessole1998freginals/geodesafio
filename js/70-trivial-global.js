@@ -41,13 +41,18 @@ function setTrivialHeaderTitle(text) {
     }
 }
 
+// El navegador ya sabe los nombres de país en cada idioma
+function nombrePais(p) {
+    if (currentLanguage === "es") return p.nombre;
+    return new Intl.DisplayNames([currentLanguage], { type: "region" }).of(p.iso2.toUpperCase());
+}
+
 // Los datos se cargan con el resto de scripts: no hace falta ninguna petición
 async function loadTrivialGlobalData() {
-    if (trivialGlobalState.ready) return;
     const paises = typeof PAISES_DATA !== "undefined" && Array.isArray(PAISES_DATA) ? PAISES_DATA : [];
     trivialGlobalState.data = paises.map((p) => ({
-        name_es: p.nombre,
-        capital: p.capital,
+        name_es: nombrePais(p),
+        capital: currentLanguage === "en" ? p.capitalEn : p.capital,
         continent: p.continente,
         dosContinentes: p.dosContinentes === true,
         iso2: p.iso2,
@@ -191,11 +196,11 @@ function buildTrivialGlobalQuestion() {
         const country = pickCountry((c) => c.continent && !c.dosContinentes);
         if (!country) return null;
 
-        const options = TRIVIAL_GLOBAL_CONTINENTS.slice();
+        const options = TRIVIAL_GLOBAL_CONTINENTS.map((c) => t(`continent.${c}`));
         return {
             text: formatI18n("trivialGlobal.question.countryContinent", { country: country.name_es }),
             options,
-            correctIndex: options.indexOf(country.continent),
+            correctIndex: TRIVIAL_GLOBAL_CONTINENTS.indexOf(country.continent),
             flagIso2: null
         };
     }
@@ -548,7 +553,7 @@ async function startBanderasGame() {
     if (progressFill) progressFill.style.width = "0%";
 
     if (typeof setTrivialHeaderTitle === "function") {
-        setTrivialHeaderTitle("🏳️ Modo Banderas");
+        setTrivialHeaderTitle(t("mode.flags"));
     }
 
     // Asegurarse de que los datos están cargados
@@ -614,7 +619,7 @@ function nextBanderasRound() {
     const optionsContainer = document.getElementById("trivial-options");
     const flagImgEl = document.getElementById("trivial-flag-img");
 
-    if (questionEl) questionEl.textContent = "¿De qué país es esta bandera?";
+    if (questionEl) questionEl.textContent = t("trivialGlobal.question.flagCountry");
 
     if (flagImgEl) {
         flagImgEl.src = getLocalFlagPath(correct.iso2);
@@ -727,7 +732,7 @@ function showBanderasResults() {
     let emoji = percentage >= 80 ? "🏆" : percentage >= 50 ? "🎉" : "📚";
 
     if (questionEl) {
-        questionEl.textContent = "🏳️ ¡Banderas completado!";
+        questionEl.textContent = t("flags.done");
         questionEl.style.textAlign = "center";
     }
     if (counterEl) counterEl.textContent = `${BANDERAS_ROUNDS}/${BANDERAS_ROUNDS}`;
@@ -739,12 +744,18 @@ function showBanderasResults() {
                 <div style="font-size:2.8rem;font-weight:700;color:#b07f22;margin-bottom:12px">
                     ${banderasState.score} / ${BANDERAS_ROUNDS * 10}
                 </div>
-                <div style="font-size:1rem;color:#374151;margin-bottom:8px">${percentage}% de aciertos</div>
+                <div style="font-size:1rem;color:#374151;margin-bottom:8px">${percentage}%</div>
                 ${isNewRecord
-                    ? `<div style="color:#b45309;font-weight:700;margin-bottom:16px">🎉 ¡Nuevo récord personal!</div>`
-                    : `<div style="color:#6b7280;font-size:0.85rem;margin-bottom:16px">Récord: ${prevRecord} pts</div>`}
+                    ? `<div style="color:#b45309;font-weight:700;margin-bottom:16px">${t("summary.newRecord")}</div>`
+                    : `<div style="color:#6b7280;font-size:0.85rem;margin-bottom:16px">${formatI18n("summary.record", { points: prevRecord })}</div>`}
             </div>
         `;
+        const restartBtn = document.createElement("button");
+        restartBtn.className = "primary-btn";
+        restartBtn.textContent = t("trivialGlobal.result.playAgain");
+        restartBtn.style.gridColumn = "1 / -1";
+        restartBtn.addEventListener("click", startBanderasGame);
+        optionsContainer.appendChild(restartBtn);
     }
 }
 

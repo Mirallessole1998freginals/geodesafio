@@ -1,11 +1,17 @@
 // ===== SETTINGS SYSTEM =====
 
+// Español, catalán o inglés según el navegador; español si no es ninguno
+function idiomaDelNavegador() {
+    const idioma = (navigator.language || '').slice(0, 2);
+    return ['es', 'ca', 'en'].includes(idioma) ? idioma : 'es';
+}
+
 // Default settings configuration
 function getDefaultSettings() {
     return {
         // General
         theme: 'dark',
-        language: 'es',
+        language: idiomaDelNavegador(),
         animations: true,
 
         // Gameplay
@@ -266,10 +272,10 @@ function initSettingsModal() {
             applySettings(currentSettings);
 
             // Visual feedback
-            saveBtn.textContent = '✓ Guardado';
+            saveBtn.textContent = t('settings.saved');
             saveBtn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
             setTimeout(() => {
-                saveBtn.textContent = 'Guardar cambios';
+                saveBtn.textContent = t('settings.button.save');
                 saveBtn.style.background = '';
                 closeModal();
             }, 1000);
@@ -278,15 +284,15 @@ function initSettingsModal() {
 
     // Reset to defaults
     resetBtn.addEventListener('click', () => {
-        if (confirm('¿Restaurar todos los ajustes a los valores por defecto?')) {
+        if (confirm(t('settings.confirmReset'))) {
             currentSettings = resetSettingsToDefault();
             populateForm(currentSettings);
             applySettings(currentSettings);
 
             // Visual feedback
-            resetBtn.textContent = '✓ Restaurado';
+            resetBtn.textContent = t('settings.restored');
             setTimeout(() => {
-                resetBtn.textContent = 'Restaurar valores por defecto';
+                resetBtn.textContent = t('settings.button.reset');
             }, 2000);
         }
     });

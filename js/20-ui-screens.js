@@ -46,6 +46,7 @@ function updateTutorialForMode(mode) {
 
     const modeKeyMap = {
         clasico: "classic",
+        diario: "daily",
         rapido: "fast",
         aeropuertos: "airports",
         hospitales: "hospitals",
@@ -67,7 +68,13 @@ function updateTutorialForMode(mode) {
     ];
 
     let stats = [];
-    if (modeKey === "classic") {
+    if (modeKey === "daily") {
+        stats = [
+            { value: "5", label: t("classic.rounds") },
+            { value: "24 h", label: t("daily.once") },
+            { value: `${leerReto()?.racha ?? 0}`, label: t("daily.streakLabel") }
+        ];
+    } else if (modeKey === "classic") {
         stats = [
             { value: "5", label: t("classic.rounds") },
             { value: "∞", label: t("classic.unlimited") },
@@ -105,15 +112,15 @@ function updateTutorialForMode(mode) {
         ];
     } else if (modeKey === "marathon") {
         stats = [
-            { value: "3 ❤️", label: "Vidas totales" },
-            { value: "∞", label: "Rondas sin límite" },
-            { value: "🏃", label: "¡Aguanta!" }
+            { value: "3 ❤️", label: t("marathon.totalLives") },
+            { value: "∞", label: t("marathon.noLimit") },
+            { value: "🏃", label: t("marathon.hold") }
         ];
     } else if (modeKey === "flags") {
         stats = [
-            { value: "10", label: "Preguntas" },
-            { value: "10 pts", label: "Por acierto" },
-            { value: "🏳️", label: "Banderas del mundo" }
+            { value: "10", label: t("flags.questions") },
+            { value: "10 pts", label: t("flags.perHit") },
+            { value: "🏳️", label: t("flags.world") }
         ];
     }
 
@@ -176,15 +183,10 @@ function updateTutorialForMode(mode) {
 }
 
 function updateCurrentModeLabel(mode) {
-    const currentModeLabel = document.getElementById("current-mode-label");
-    let label = "(ninguno)";
-    if (mode === "clasico") label = "Clásico";
-    else if (mode === "rapido") label = "Rápido";
-    else if (mode === "aeropuertos") label = "Aeropuertos";
-    else if (mode === "hospitales") label = "Hospitales";
-    else if (mode === "trivial") label = "Trivial";
-    else if (mode === "trivialGlobal") label = "Trivial Global";
-    else if (mode === "maraton") label = "Maratón";
-    else if (mode === "banderas") label = "Banderas";
-    currentModeLabel.textContent = label;
+    const claves = {
+        diario: "mode.daily", clasico: "mode.classic", rapido: "mode.fast", aeropuertos: "mode.airports",
+        hospitales: "mode.hospitals", trivial: "mode.trivia", trivialGlobal: "mode.trivialGlobal",
+        maraton: "mode.marathon", banderas: "mode.flags"
+    };
+    document.getElementById("current-mode-label").textContent = t(claves[mode]);
 }

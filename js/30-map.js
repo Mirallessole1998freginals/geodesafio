@@ -183,9 +183,12 @@ function initTutorialPreviewMap() {
 // Fácil: ciudades. Normal: los 8.132 municipios. Difícil: solo pueblos pequeños.
 function municipiosPorDificultad() {
     const { difficulty } = window.gameSettings || loadSettings();
-    if (difficulty === "easy") return MUNICIPIOS.filter((m) => m.hab >= 20000);
-    if (difficulty === "hard") return MUNICIPIOS.filter((m) => m.hab < 1000);
-    return MUNICIPIOS;
+    const deZona = municipiosDeZona(MUNICIPIOS);
+    const filtrados = difficulty === "easy" ? deZona.filter((m) => m.hab >= 20000)
+        : difficulty === "hard" ? deZona.filter((m) => m.hab < 1000)
+        : deZona;
+    // Hay provincias sin 5 ciudades grandes: entonces se juega con todos sus municipios
+    return filtrados.length >= MAX_ROUNDS ? filtrados : deZona;
 }
 
 // Hay nombres repetidos (Mieres, Cieza...): la provincia los distingue
@@ -198,6 +201,9 @@ function syncDatasetForMode(mode) {
     if (mode === "aeropuertos") {
         currentDataset = AIRPORTS;
         currentTargetKey = "target.airport";
+    } else if (mode === "diario") {
+        currentDataset = lugaresDelReto();
+        currentTargetKey = "target.municipality";
     } else if (mode === "hospitales") {
         // Convertir estructura de HOSPITALES para compatibilidad
         currentDataset = HOSPITALES.map(h => ({
@@ -319,11 +325,13 @@ let roundResultPanel = null;
 function showRoundResultPanel(distanceKm, points, targetName) {
     removeRoundResultPanel();
 
-    const quality = distanceKm <= 10  ? { label: '¡Perfecto!', color: '#10b981' }
-                  : distanceKm <= 50  ? { label: 'Muy bien',   color: '#34d399' }
-                  : distanceKm <= 150 ? { label: 'Bien',       color: '#f59e0b' }
-                  : distanceKm <= 300 ? { label: 'Regular',    color: '#f97316' }
-                  :                     { label: 'Lejos',      color: '#ef4444' };
+    // La valoración usa la misma escala que los puntos (100 = toda España)
+    const relativa = distanceKm * 100 / escalaPuntos();
+    const quality = relativa <= 10  ? { label: t('quality.perfect'), color: '#10b981' }
+                  : relativa <= 50  ? { label: t('quality.great'),   color: '#34d399' }
+                  : relativa <= 150 ? { label: t('quality.good'),       color: '#f59e0b' }
+                  : relativa <= 300 ? { label: t('quality.fair'),    color: '#f97316' }
+                  :                     { label: t('quality.far'),      color: '#ef4444' };
 
     const panel = document.createElement('div');
     panel.id = 'round-result-panel';
@@ -350,22 +358,22 @@ function showRoundResultPanel(distanceKm, points, targetName) {
 
     panel.innerHTML = `
         <div style="text-align:center;">
-            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">Ubicación</div>
+            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">${t("result.place")}</div>
             <div style="color:#e8eef0;font-size:0.95rem;font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(targetName)}</div>
         </div>
         ${sep}
         <div style="text-align:center;">
-            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">Distancia</div>
+            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">${t("result.distance")}</div>
             <div style="color:#e8eef0;font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;">${distanceKm.toFixed(1)} km</div>
         </div>
         ${sep}
         <div style="text-align:center;">
-            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">Puntos</div>
+            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">${t("result.points")}</div>
             <div style="color:${quality.color};font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;">+${points}</div>
         </div>
         ${sep}
         <div style="text-align:center;">
-            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">Resultado</div>
+            <div style="color:#9db3c0;font-size:0.8rem;margin-bottom:3px;">${t("result.result")}</div>
             <div style="color:${quality.color};font-size:0.95rem;font-weight:700;">${quality.label}</div>
         </div>
     `;

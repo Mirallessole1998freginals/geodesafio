@@ -11,19 +11,20 @@
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
 
     <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1.2.0">
 
     <link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/game.css">
-    <link rel="stylesheet" href="css/modes.css">
-    <link rel="stylesheet" href="css/trivial.css">
-    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/base.css?v=1.2.0">
+    <link rel="stylesheet" href="css/layout.css?v=1.2.0">
+    <link rel="stylesheet" href="css/components.css?v=1.2.0">
+    <link rel="stylesheet" href="css/game.css?v=1.2.0">
+    <link rel="stylesheet" href="css/modes.css?v=1.2.0">
+    <link rel="stylesheet" href="css/trivial.css?v=1.2.0">
+    <link rel="stylesheet" href="css/resumen.css?v=1.2.0">
+    <link rel="stylesheet" href="css/responsive.css?v=1.2.0">
 </head>
 
 <body>
@@ -40,21 +41,21 @@
                             <button id="btn-start-from-welcome" class="btn-welcome">
                                 <span class="btn-welcome-text" data-i18n="menu.continue">Jugar</span>
                             </button>
-                            <span class="welcome-hint">5 rondas por partida, hasta 5.000 puntos cada una</span>
+                            <span class="welcome-hint" data-i18n="welcome.hint">5 rondas por partida, hasta 5.000 puntos cada una</span>
                         </div>
                     </div>
 
                     <aside class="welcome-legend" aria-label="Qué hay en el juego">
-                        <h2>En el mapa</h2>
+                        <h2 data-i18n="legend.title">En el mapa</h2>
                         <ul>
                             <li><span class="legend-key k-municipio"></span><span class="legend-num">8.132</span><span
-                                    class="legend-text">municipios</span></li>
-                            <li><span class="legend-key k-aero"></span><span class="legend-num">380</span><span
-                                    class="legend-text">aeropuertos, aeródromos y helipuertos</span></li>
-                            <li><span class="legend-key k-hospital"></span><span class="legend-num">838</span><span
-                                    class="legend-text">hospitales</span></li>
-                            <li><span class="legend-key k-mundo"></span><span class="legend-num">8</span><span
-                                    class="legend-text">modos, también trivial y banderas del mundo</span></li>
+                                    class="legend-text" data-i18n="legend.towns">municipios</span></li>
+                            <li><span class="legend-key k-aero"></span><span class="legend-num">379</span><span
+                                    class="legend-text" data-i18n="legend.airports">aeropuertos, aeródromos y helipuertos</span></li>
+                            <li><span class="legend-key k-hospital"></span><span class="legend-num">848</span><span
+                                    class="legend-text" data-i18n="legend.hospitals">hospitales</span></li>
+                            <li><span class="legend-key k-mundo"></span><span class="legend-num">9</span><span
+                                    class="legend-text" data-i18n="legend.modes">modos, también trivial y banderas del mundo</span></li>
                         </ul>
                     </aside>
                 </div>
@@ -68,6 +69,10 @@
                 <p data-i18n="menu.chooseMode">Elige tu modo de juego favorito</p>
 
                 <div class="modes-grid">
+                    <button class="mode-btn" data-mode="diario">
+                        <span class="mode-btn-text" data-i18n="mode.daily">Reto diario</span>
+                        <span class="mode-btn-desc" data-i18n="mode.daily.desc">Los mismos 5 lugares para todos, una vez al día.</span>
+                    </button>
                     <button class="mode-btn" data-mode="clasico">
                         <span class="mode-btn-text" data-i18n="mode.classic">Clásico</span>
                         <span class="mode-btn-desc" data-i18n="mode.classic.desc">Localiza municipios con zoom variable.
@@ -127,13 +132,13 @@
                             <h3 data-i18n="menu.credits">Créditos</h3>
                         </div>
                         <div class="info-box-content">
-                            <p><strong>Desarrollado por:</strong> Victor Miralles Sole</p>
-                            <p><strong>Versión:</strong> 1.1.0</p>
+                            <p><strong data-i18n="credits.by">Desarrollado por:</strong> Victor Miralles Sole</p>
+                            <p><strong data-i18n="credits.version">Versión:</strong> 1.2.0</p>
                         <p>
                                 Mapa: © OpenStreetMap contributors<br>
                                 Foto aérea: PNOA CC BY 4.0 scne.es
                             </p>
-                            <a href="#" class="credits-link" id="btn-open-credits-modal">Ver más</a>
+                            <a href="#" class="credits-link" id="btn-open-credits-modal" data-i18n="credits.more">Ver más</a>
                         </div>
                     </div>
 <!-- Soporte -->
@@ -144,12 +149,8 @@
                         <div class="info-box-content">
                             <p data-i18n="menu.supportDesc">¿Encontraste un bug o tienes sugerencias?</p>
                             <div class="support-buttons">
-                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-report-bug">
-                                    Reportar un fallo
-                                </a>
-                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-suggestions">
-                                    Enviar una sugerencia
-                                </a>
+                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-report-bug" data-i18n="support.bug">Reportar un fallo</a>
+                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-suggestions" data-i18n="support.idea">Enviar una sugerencia</a>
                             </div>
                         </div>
                     </div>
@@ -191,6 +192,11 @@
 
                     <div class="tutorial-stats" id="tutorial-stats-container">
                         <!-- Las estadísticas se generarán aquí desde JavaScript -->
+                    </div>
+
+                    <div class="zona-ajuste" id="zona-ajuste" hidden>
+                        <label for="zona-select" data-i18n="zone.label">Zona de juego</label>
+                        <select id="zona-select" class="settings-select"></select>
                     </div>
 
                     <div class="tutorial-buttons">
@@ -239,21 +245,14 @@
 
                     <!-- Vidas (modo Maratón) -->
                     <div id="lives-display" class="lives-display" style="display:none;">
-                        <span class="lives-label">Vidas:</span>
+                        <span class="lives-label" data-i18n="marathon.lives">Vidas:</span>
                         <span id="lives-hearts"></span>
                     </div>
 
-                    <!-- Panel de resumen de rondas -->
-                    <div id="rounds-summary-panel"
-                        style="display: none; max-height: 300px; overflow-y: auto; margin-bottom: 12px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
-                        <h3
-                            style="font-size: 0.85rem; margin-bottom: 12px; color: rgba(255,255,255,0.9); text-transform: uppercase; font-weight: 700;">
-                            Resumen</h3>
-                        <div id="rounds-summary-content"></div>
-                    </div>
-
+                    <ul id="pistas-lista" class="pistas-lista" aria-live="polite"></ul>
                     <button id="btn-center-map" class="primary-btn" data-i18n="button.centerMap">Volver al
                         centro</button>
+                    <button id="btn-pista" class="secondary-btn" hidden></button>
                     <button id="btn-confirm-guess" class="primary-btn" data-i18n="button.confirm">Confirmar
                         respuesta</button>
                     <button id="btn-restart-game" class="primary-btn" style="display: none;"
@@ -316,6 +315,7 @@
                                 <span class="submode-name" data-i18n="trivia.submode.aleatorio">Aleatorio</span>
                             </button>
                         </div>
+                        <p id="trivia-aviso-idioma" class="aviso-idioma" data-i18n="trivia.onlySpanish"></p>
                         <button id="btn-trivial-submode-back" class="secondary-btn"
                             data-i18n="button.backModes">Volver</button>
                     </div>
@@ -378,8 +378,8 @@
                                 <span data-i18n="settings.general.language">Idioma</span>
                                 <select id="setting-language" class="settings-select">
                                     <option value="es">Español</option>
-                                    <option value="ca" disabled>Català (Próximamente)</option>
-                                    <option value="en" disabled>English (Coming soon)</option>
+                                    <option value="ca">Català</option>
+                                    <option value="en">English</option>
                                 </select>
                             </label>
                         </div>
@@ -428,22 +428,22 @@
                             </label>
                         </div>
 
-                        <div class="settings-group settings-group-disabled">
+                        <div class="settings-group">
                             <label class="settings-label">
-                                <span data-i18n="settings.gameplay.hints">Pistas activadas <span class="settings-coming-soon">Próximamente</span></span>
+                                <span data-i18n="settings.gameplay.hints">Pistas</span>
                                 <label class="settings-toggle">
-                                    <input type="checkbox" id="setting-hints-enabled" disabled>
+                                    <input type="checkbox" id="setting-hints-enabled" checked>
                                     <span class="settings-toggle-slider"></span>
                                 </label>
                             </label>
                         </div>
 
-                        <div class="settings-group settings-group-disabled" id="hints-max-group" style="display:none;">
+                        <div class="settings-group" id="hints-max-group">
                             <label class="settings-label">
                                 <span><span data-i18n="settings.gameplay.hintsMax">Pistas máximas por partida</span>:
                                     <strong id="hints-max-value">3</strong></span>
                                 <input type="range" id="setting-hints-max" class="settings-slider" min="1" max="10"
-                                    value="3" step="1" disabled>
+                                    value="3" step="1">
                             </label>
                         </div>
 
@@ -472,9 +472,7 @@
 
                     <!-- Audio Panel -->
                     <div class="settings-panel" data-panel="audio">
-                        <div class="settings-coming-soon-banner">
-                            El sistema de audio está en desarrollo. Estas opciones no tienen efecto aún.
-                        </div>
+                        <div class="settings-coming-soon-banner" data-i18n="settings.audio.soon">El sistema de audio está en desarrollo. Estas opciones no tienen efecto aún.</div>
                         <div class="settings-group settings-group-disabled">
                             <label class="settings-label">
                                 <span><span data-i18n="settings.audio.volumeMaster">Volumen general</span>: <strong
@@ -568,7 +566,7 @@
                 <div class="credits-section">
                     <h3>Desarrollo</h3>
                     <p><strong>Creador Principal:</strong> Victor Miralles Sole</p>
-                    <p><strong>Versión:</strong> 1.1.0</p>
+                    <p><strong data-i18n="credits.version">Versión:</strong> 1.2.0</p>
                 </div>
 
                 <div class="credits-section">
@@ -602,26 +600,27 @@
     <!-- ===== CREDITS MODAL END ===== -->
 
     <!-- Leaflet JS -->
-    <script defer src="vendor/leaflet/leaflet.js"></script>
+    <script defer src="vendor/leaflet/leaflet.js?v=1.2.0"></script>
 
     <!-- Datos del juego -->
-    <script defer src="data/datos-municipios.js"></script>
-    <script defer src="data/datos-aeropuertos.js"></script>
-    <script defer src="data/datos-hospitales.js"></script>
-    <script defer src="data/datos-trivial.js"></script>
-    <script defer src="data/datos-paises.js"></script>
+    <script defer src="data/datos-municipios.js?v=1.2.0"></script>
+    <script defer src="data/datos-aeropuertos.js?v=1.2.0"></script>
+    <script defer src="data/datos-hospitales.js?v=1.2.0"></script>
+    <script defer src="data/datos-trivial.js?v=1.2.0"></script>
+    <script defer src="data/datos-paises.js?v=1.2.0"></script>
 
     <!-- Modular Scripts (in dependency order) -->
-    <script defer src="js/00-bootstrap.js"></script>
-    <script defer src="js/01-i18n.js"></script>
-    <script defer src="js/02-settings.js"></script>
-    <script defer src="js/10-data-init.js"></script>
-    <script defer src="js/20-ui-screens.js"></script>
-    <script defer src="js/30-map.js"></script>
-    <script defer src="js/40-game-core.js"></script>
-    <script defer src="js/60-trivia.js"></script>
-    <script defer src="js/70-trivial-global.js"></script>
-    <script defer src="js/99-main.js"></script>
+    <script defer src="js/00-bootstrap.js?v=1.2.0"></script>
+    <script defer src="js/01-i18n.js?v=1.2.0"></script>
+    <script defer src="js/02-settings.js?v=1.2.0"></script>
+    <script defer src="js/10-data-init.js?v=1.2.0"></script>
+    <script defer src="js/20-ui-screens.js?v=1.2.0"></script>
+    <script defer src="js/30-map.js?v=1.2.0"></script>
+    <script defer src="js/40-game-core.js?v=1.2.0"></script>
+    <script defer src="js/45-pistas-zona-reto.js?v=1.2.0"></script>
+    <script defer src="js/60-trivia.js?v=1.2.0"></script>
+    <script defer src="js/70-trivial-global.js?v=1.2.0"></script>
+    <script defer src="js/99-main.js?v=1.2.0"></script>
 </body>
 
 </html>

@@ -35,6 +35,7 @@ function initTriviaModeSelection() {
     const trivialSelector = document.getElementById("trivial-submode-select");
     const trivialQuestionBox = document.getElementById("trivial-question-box");
 
+    document.getElementById("trivia-aviso-idioma").hidden = currentLanguage === "es";
     if (trivialSelector) {
         trivialSelector.style.display = "flex";
     }
@@ -192,7 +193,7 @@ function showTriviaResults() {
     }
 
     if (questionEl) {
-        questionEl.textContent = `¡Trivial Completado!`;
+        questionEl.textContent = t("trivia.done");
         questionEl.style.textAlign = "center";
         questionEl.style.fontSize = "2rem";
         questionEl.style.color = "#10b981";
@@ -204,16 +205,16 @@ function showTriviaResults() {
         let emoji = "";
 
         if (percentage >= 80) {
-            message = "¡Excelente! Conoces muy bien España.";
+            message = t("trivia.result.excellent");
             emoji = "🏆";
         } else if (percentage >= 60) {
-            message = "¡Muy bien! Buen conocimiento.";
+            message = t("trivia.result.good");
             emoji = "🎉";
         } else if (percentage >= 40) {
-            message = "Bastante bien. Sigue practicando.";
+            message = t("trivia.result.ok");
             emoji = "👍";
         } else {
-            message = "Inténtalo de nuevo para mejorar.";
+            message = t("trivia.result.low");
             emoji = "📚";
         }
 
@@ -227,7 +228,7 @@ function showTriviaResults() {
                     ${message}
                 </div>
                 <div style="font-size: 1.1rem; color: #4a6475;">
-                    Porcentaje: ${percentage.toFixed(0)}%
+                    ${t("trivialGlobal.result.percentage")}: ${percentage.toFixed(0)}%
                 </div>
             </div>
         `;

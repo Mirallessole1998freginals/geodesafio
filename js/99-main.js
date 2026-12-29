@@ -49,8 +49,14 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             currentMode = btn.dataset.mode;
+            const retoHecho = currentMode === "diario" ? leerReto() : null;
+            if (retoHecho && retoHecho.fecha === fechaReto()) {
+                mostrarResumenReto(retoHecho);
+                return;
+            }
             syncDatasetForMode(currentMode);
             updateTutorialForMode(currentMode);
+            mostrarSelectorZona(currentMode);
             showScreen(screenTutorial);
         });
     });
@@ -115,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!currentDataset || currentDataset.length === 0) {
                 console.error(`❌ No hay datos para el modo ${currentMode}`);
                 const roundMessage = document.getElementById("round-message");
-                roundMessage.textContent = "No hay datos cargados para este modo. Revisa el archivo de datos.";
+                roundMessage.textContent = t("game.noData");
                 return;
             }
 
@@ -127,7 +133,7 @@ document.addEventListener("DOMContentLoaded", () => {
             aplicarSensibilidadZoom();
 
             // Iniciar el juego según el modo seleccionado
-            if (currentMode === "clasico" || currentMode === "aeropuertos" || currentMode === "hospitales") {
+            if (currentMode === "clasico" || currentMode === "diario" || currentMode === "aeropuertos" || currentMode === "hospitales") {
                 startClassicGame();
             } else if (currentMode === "rapido") {
                 startQuickGame();
@@ -144,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
         btnBackToModesFromGame.addEventListener("click", () => {
             const settings = window.gameSettings || loadSettings();
             const enCurso = currentRound > 0 && !partidaTerminada;
-            if (settings.confirmExit && enCurso && !confirm("¿Salir de la partida? Perderás la puntuación.")) {
+            if (settings.confirmExit && enCurso && !confirm(t("game.confirmExit"))) {
                 return;
             }
             clearGameData();
@@ -152,6 +158,17 @@ document.addEventListener("DOMContentLoaded", () => {
             showScreen(screenModes);
         });
     }
+
+    document.getElementById("zona-select").addEventListener("change", (e) => {
+        zonaActual = e.target.value;
+    });
+    document.getElementById("btn-pista").addEventListener("click", pedirPista);
+
+    // Intro confirma o pasa a la siguiente ronda; si hay un botón enfocado, manda el botón
+    document.addEventListener("keydown", (e) => {
+        const enJuego = screenGame.classList.contains("active") && !document.getElementById("summary-overlay");
+        if (e.key === "Enter" && !e.repeat && enJuego && !e.target.closest("button, a, select, input")) confirmGuess();
+    });
 
     // Restart game
     if (btnRestartGame) {

@@ -48,6 +48,11 @@
         max-height: 45%;
     }
 
+    /* Aquí no cabe junto al minimapa; el panel de abajo ya da los mismos datos */
+    #round-result-panel {
+        display: none !important;
+    }
+
     /* El JS pone el tamaño en línea; ampliado ocupa todo el mapa y deja el panel a la vista */
     #guess-map-wrapper.ampliado {
         inset: 8px;

@@ -16,6 +16,8 @@ let usedLocations = [];
 let roundsHistory = [];
 let currentArrow = null;
 let partidaTerminada = false;
+let siguientePaso = null; // qué hace el botón principal cuando la ronda ya está resuelta
+let fechaRetoEnCurso = null;
 
 // Quita marcadores y líneas de los dos mapas, sin tocar las capas base
 function limpiarMarcadores() {
@@ -38,17 +40,34 @@ function prepararRonda() {
     limpiarMarcadores();
     currentRound++;
     currentZoomPenalty = 0;
-    currentTarget = getRandomLocation();
+    currentTarget = currentMode === "diario" ? currentDataset[currentRound - 1] : getRandomLocation();
     lastZoomLevel = null;
     map.setView([currentTarget.lat, currentTarget.lng], ROUND_START_ZOOM, { animate: false });
     lastZoomLevel = ROUND_START_ZOOM;
     roundFinished = false;
     resetGuessMapSize();
+    prepararSiguiente(null);
+    reiniciarPistasRonda();
+}
+
+// Tras cada ronda, "Confirmar" pasa a ser "Siguiente": cada uno mira el mapa lo que quiera
+function prepararSiguiente(paso, clave = "button.next") {
+    siguientePaso = paso;
+    const btn = document.getElementById("btn-confirm-guess");
+    btn.textContent = t(paso ? clave : "button.confirm");
+}
+
+function ejecutarSiguiente() {
+    if (!siguientePaso) return;
+    const paso = siguientePaso;
+    siguientePaso = null;
+    cancelarTareas();
+    paso();
 }
 
 function puntosPorDistancia(distanceKm) {
-    const base = Math.max(0, MAX_POINTS_PER_ROUND - currentZoomPenalty);
-    return Math.round(base * Math.exp(-distanceKm / (MAX_DISTANCE_KM_FOR_POINTS / 5)));
+    const base = Math.max(0, MAX_POINTS_PER_ROUND - currentZoomPenalty - penalizacionPistas);
+    return Math.round(base * Math.exp(-distanceKm / escalaPuntos()));
 }
 
 function getRandomLocation() {
@@ -109,14 +128,12 @@ function clearGameData() {
     lastZoomLevel = null;
     usedLocations = [];
     roundsHistory = [];
+    pistasPartida = 0;
+    siguientePaso = null;
 
     limpiarMarcadores();
     summaryLinesGroup = null;
     summaryMarkersGroup = null;
-
-    // Ocultar panel de resumen
-    const summaryPanel = document.getElementById("rounds-summary-panel");
-    if (summaryPanel) summaryPanel.style.display = 'none';
 
     // Limpiar dots y timer warning
     const roundDots = document.getElementById("round-dots");
@@ -132,8 +149,10 @@ function clearGameData() {
 }
 
 function startClassicGame() {
+    fechaRetoEnCurso = currentMode === "diario" ? fechaReto() : null;
     clearGameData();
     restaurarBotonesJuego();
+    encuadrarMinimapa();
     updateScoreboard();
     nextClassicRound();
 }
@@ -151,6 +170,7 @@ function nextClassicRound() {
 function startQuickGame() {
     clearGameData();
     restaurarBotonesJuego();
+    encuadrarMinimapa();
     updateScoreboard();
     nextQuickRound();
 }
@@ -206,40 +226,51 @@ function rondaSinRespuesta() {
         points: 0
     });
     document.getElementById("round-message").textContent =
-        `${t("game.timeUp")} Era ${etiquetaLugar(currentTarget)}.`;
+        `${t("game.timeUp")} ${formatI18n("game.was", { place: etiquetaLugar(currentTarget) })}`;
     avanzarPartida();
 }
 
-// Siguiente ronda o final de partida, común a Clásico, Rápido, Aeropuertos y Hospitales
+// Siguiente ronda o final de partida, común a los modos de 5 rondas
 function avanzarPartida() {
+    actualizarBotonPista();
     if (currentRound < MAX_ROUNDS) {
-        programarTarea(currentMode === "rapido" ? nextQuickRound : nextClassicRound, 3000);
+        prepararSiguiente(currentMode === "rapido" ? nextQuickRound : nextClassicRound);
+        // En Rápido no hay pausa infinita: sigue sola si no se pulsa
+        if (currentMode === "rapido") programarTarea(ejecutarSiguiente, 5000);
         return;
     }
     partidaTerminada = true;
-    programarTarea(() => {
-        document.getElementById("btn-confirm-guess").style.display = "none";
-        document.getElementById("btn-center-map").style.display = "none";
-        document.getElementById("btn-restart-game").style.display = "block";
-        document.getElementById("time").textContent = "--";
-        document.getElementById("round-message").textContent = formatI18n("game.roundEnd", {
-            score: totalScore,
-            max: MAX_ROUNDS * MAX_POINTS_PER_ROUND
-        });
-        showGameSummary();
-    }, 3000);
+    prepararSiguiente(finalizarPartida, "button.results");
+    programarTarea(ejecutarSiguiente, 5000);
+}
+
+function finalizarPartida() {
+    document.getElementById("btn-confirm-guess").style.display = "none";
+    document.getElementById("btn-center-map").style.display = "none";
+    document.getElementById("btn-restart-game").style.display = currentMode === "diario" ? "none" : "block";
+    document.getElementById("time").textContent = "--";
+    document.getElementById("round-message").textContent = formatI18n("game.roundEnd", {
+        score: totalScore,
+        max: MAX_ROUNDS * MAX_POINTS_PER_ROUND
+    });
+    removeRoundResultPanel();
+    dibujarRondas();
+    mostrarResumenPartida();
 }
 
 function confirmGuess() {
+    if (roundFinished) {
+        ejecutarSiguiente();
+        return;
+    }
     if (currentMode === "maraton") {
         confirmMaratonGuess();
         return;
     }
     const roundMessage = document.getElementById("round-message");
 
-    if (roundFinished) return;
     if (!currentTarget || !guessMarker) {
-        roundMessage.textContent = "Primero marca tu respuesta en el mini mapa.";
+        roundMessage.textContent = t("game.markFirst");
         return;
     }
 
@@ -273,7 +304,7 @@ function confirmGuess() {
     });
     const guessMarkerMain = L.marker([guessLatLng.lat, guessLatLng.lng], { icon: guessMarkerMainIcon })
         .addTo(map)
-        .bindPopup(`<strong style="color: #3b82f6;">📍 Tu Respuesta</strong><br>Distancia: ${distanceKm.toFixed(1)} km`);
+        .bindPopup(`<strong style="color: #3b82f6;">📍 ${t("map.yourGuess")}</strong><br>${textoDistancia(distanceKm)}`);
 
     // Marcador de ubicación correcta (ROJO) en el mapa principal
     const correctMarkerIcon = L.divIcon({
@@ -292,7 +323,7 @@ function confirmGuess() {
     });
     correctMarkerMap = L.marker([currentTarget.lat, currentTarget.lng], { icon: correctMarkerIcon })
         .addTo(map)
-        .bindPopup(`<strong style="color: #ef4444;">📍 Ubicación Correcta</strong><br><strong>${escapeHtml(etiquetaLugar(currentTarget))}</strong><br>Puntos: ${points}`);
+        .bindPopup(`<strong style="color: #ef4444;">📍 ${t("map.correct")}</strong><br><strong>${escapeHtml(etiquetaLugar(currentTarget))}</strong><br>${t("result.points")}: ${points}`);
     correctMarkerMap.openPopup();
 
     // Marcadores en el minimapa
@@ -348,12 +379,13 @@ function confirmGuess() {
         points: points
     });
 
-    roundMessage.textContent = `Era ${etiquetaLugar(currentTarget)}. Distancia: ${distanceKm.toFixed(1)} km. Puntos: ${points}.`;
+    roundMessage.textContent = formatI18n("game.roundResult", { place: etiquetaLugar(currentTarget), km: textoDistancia(distanceKm), points });
 
     avanzarPartida();
 }
 
-function showGameSummary() {
+// Enseña en el mapa todas las rondas de la partida
+function dibujarRondas() {
     limpiarMarcadores();
 
     // Crear nuevos grupos para las líneas de distancia y marcadores
@@ -393,7 +425,7 @@ function showGameSummary() {
                 iconAnchor: [12, 24]
             });
             const guessMarkerIcon = L.marker([round.guessLat, round.guessLng], { icon: guessIcon });
-            guessMarkerIcon.bindPopup(`<strong style="color: #3b82f6;">📍 Ronda ${round.round} - Tu Respuesta</strong><br>Distancia: ${round.distance.toFixed(1)} km`);
+            guessMarkerIcon.bindPopup(`<strong style="color: #3b82f6;">📍 ${t("game.roundLabel")} ${round.round}: ${t("map.yourGuess")}</strong><br>${textoDistancia(round.distance)}`);
             summaryMarkersGroup.addLayer(guessMarkerIcon);
         }
 
@@ -413,7 +445,7 @@ function showGameSummary() {
             iconAnchor: [14, 28]
         });
         const correctMarkerIcon = L.marker([round.targetLat, round.targetLng], { icon: correctIcon });
-        correctMarkerIcon.bindPopup(`<strong style="color: #10b981;">✓ Ronda ${round.round} - Ubicación Correcta</strong><br><strong>${escapeHtml(round.target)}</strong><br>Puntos: ${round.points}`);
+        correctMarkerIcon.bindPopup(`<strong style="color: #10b981;">✓ ${t("game.roundLabel")} ${round.round}</strong><br><strong>${escapeHtml(round.target)}</strong><br>${t("result.points")}: ${round.points}`);
         summaryMarkersGroup.addLayer(correctMarkerIcon);
     });
 
@@ -429,60 +461,20 @@ function showGameSummary() {
         map.setView(centroEspaña, 6);
     }
 
-    // Generar panel de resumen con información de todas las rondas
-    const summaryPanel = document.getElementById("rounds-summary-panel");
-    const summaryContent = document.getElementById("rounds-summary-content");
-
-    if (summaryPanel && summaryContent) {
-        summaryContent.innerHTML = '';
-
-        roundsHistory.forEach((round) => {
-            const roundDiv = document.createElement('div');
-            roundDiv.style.marginBottom = '12px';
-            roundDiv.style.padding = '12px';
-            roundDiv.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
-            roundDiv.style.borderRadius = '8px';
-            roundDiv.style.fontSize = '0.9rem';
-            roundDiv.style.borderLeft = `4px solid ${colorDistancia(round.distance)}`;
-            roundDiv.innerHTML = `
-                <div style="font-weight: bold; color: #fff; margin-bottom: 6px; font-size: 1rem;">🎮 Ronda ${round.round}</div>
-                <div style="color: #d1d5db; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-                    <span style="color: #10b981; font-size: 1.2rem;">✓</span>
-                    <strong>Ubicación correcta:</strong> ${escapeHtml(round.target)}
-                </div>
-                <div style="color: #d1d5db; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
-                    <span style="color: #3b82f6; font-size: 1.2rem;">📍</span>
-                    <strong>Tu respuesta:</strong> ${round.guessLat === null ? "sin respuesta" : formatCoordinates(round.guessLat, round.guessLng)}
-                </div>
-                <div style="color: ${colorDistancia(round.distance)}; font-weight: bold; margin-top: 6px; display: flex; justify-content: space-between;">
-                    <span>📏 Distancia: ${textoDistancia(round.distance)}</span>
-                    <span>🏆 Puntos: ${round.points}</span>
-                </div>
-            `;
-            summaryContent.appendChild(roundDiv);
-        });
-
-        summaryPanel.style.display = 'block';
-    }
-
-    // Mostrar modal elaborado en el centro de la pantalla
-    createGameSummaryModal();
 }
 
 function textoDistancia(km) {
-    return km === null ? "—" : `${km.toFixed(1)} km`;
-}
-
-function colorDistancia(km) {
-    if (km === null) return "#94a3b8";
-    return km <= 50 ? "#10b981" : km <= 200 ? "#f59e0b" : "#ef4444";
+    if (km === null) return "—";
+    const decimales = km < 10 ? 1 : 0;
+    return `${km.toLocaleString(currentLanguage, { maximumFractionDigits: decimales, minimumFractionDigits: decimales })} km`;
 }
 
 // Cada dificultad guarda su récord; "normal" conserva la clave de siempre
 function claveRecord(mode) {
     const { difficulty } = window.gameSettings || loadSettings();
     const conDificultad = ["clasico", "rapido", "maraton"].includes(mode) && difficulty !== "normal";
-    return `geodesafio_record_${mode}${conDificultad ? `_${difficulty}` : ""}`;
+    const zona = MODOS_CON_ZONA.includes(mode) && zonaActual ? `_${zonaActual}` : "";
+    return `geodesafio_record_${mode}${conDificultad ? `_${difficulty}` : ""}${zona}`;
 }
 
 function getPersonalRecord(mode) {
@@ -504,318 +496,116 @@ function savePersonalRecord(mode, score) {
     return true;
 }
 
-function getRankInfo(percentage) {
-    if (percentage >= 90) return { label: "Diamante", emoji: "💎", color: "#60a5fa" };
-    if (percentage >= 70) return { label: "Oro", emoji: "🥇", color: "#f59e0b" };
-    if (percentage >= 45) return { label: "Plata", emoji: "🥈", color: "#94a3b8" };
-    return { label: "Bronce", emoji: "🥉", color: "#d97706" };
-}
+// Ventana de final de partida. Se monta con nodos y textContent, sin HTML en cadenas.
+// botones: [{ clave, principal, accion(boton) }]
+function mostrarResumen({ titulo, total, maximo, notas, rondas, botones }) {
+    cerrarResumen();
+    const nodo = (tag, clase, texto) => {
+        const el = document.createElement(tag);
+        if (clase) el.className = clase;
+        if (texto !== undefined) el.textContent = texto;
+        return el;
+    };
+    const num = (n) => n.toLocaleString(currentLanguage);
 
-function createGameSummaryModal() {
-    // Calcular estadísticas
-    const totalPoints = roundsHistory.reduce((sum, r) => sum + r.points, 0);
-    const maxPoints = MAX_POINTS_PER_ROUND * roundsHistory.length;
-    const percentage = Math.round((totalPoints / maxPoints) * 100);
+    const fondo = nodo("div", "resumen-fondo");
+    fondo.id = "summary-overlay";
+    const caja = nodo("div", "resumen");
+    caja.setAttribute("role", "dialog");
+    caja.setAttribute("aria-modal", "true");
+    caja.setAttribute("aria-label", titulo);
+    caja.append(nodo("h2", "", titulo));
 
-    // Guardar récord y calcular ranking
-    const isNewRecord = savePersonalRecord(currentMode, totalPoints);
-    const prevRecord = getPersonalRecord(currentMode);
-    const rank = getRankInfo(percentage);
+    const marcador = nodo("p", "resumen-total", num(total));
+    if (maximo) marcador.append(" ", nodo("small", "", `/ ${num(maximo)}`));
+    caja.append(marcador);
+    notas.forEach(({ texto, record }) => caja.append(nodo("p", `resumen-nota${record ? " record" : ""}`, texto)));
 
-    // Las rondas sin respuesta no tienen distancia
-    const respondidas = roundsHistory.filter((r) => r.distance !== null).sort((a, b) => a.distance - b.distance);
-    const bestRound = respondidas[0] || { distance: null, round: "-" };
-    const worstRound = respondidas[respondidas.length - 1] || bestRound;
-    const avgDistance = respondidas.length
-        ? respondidas.reduce((sum, r) => sum + r.distance, 0) / respondidas.length
-        : null;
-
-    // Crear la estructura del modal
-    const modalHTML = `
-        <div id="summary-overlay" style="
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.85);
-            z-index: 9998;
-            animation: fadeIn 0.3s ease-out;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        ">
-            <div id="summary-modal" style="
-                background: linear-gradient(135deg, #173750 0%, #173750 100%);
-                border: 2px solid rgba(217, 164, 65, 0.4);
-                border-radius: 8px;
-                padding: 32px;
-                max-width: 700px;
-                max-height: 85vh;
-                overflow-y: auto;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-                animation: slideUp 0.4s ease-out;
-            ">
-                <!-- Header -->
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <div style="font-size: 2.5rem; margin-bottom: 8px;">${rank.emoji}</div>
-                    <h2 style="color: #fff; font-size: 2rem; margin: 0 0 6px 0; font-weight: 700;">¡Partida Finalizada!</h2>
-                    <div style="display:inline-block; background: ${rank.color}22; color: ${rank.color}; border: 1px solid ${rank.color}66; border-radius: 20px; padding: 4px 16px; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px;">
-                        ${rank.emoji} Rango ${rank.label}
-                    </div>
-                    ${isNewRecord ? `<div style="color: #fbbf24; font-size: 0.85rem; font-weight: 700; margin-top: 4px;">🎉 ¡Nuevo récord personal!</div>` : `<div style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">Récord: ${prevRecord} pts</div>`}
-                </div>
-
-                <!-- Círculo de porcentaje -->
-                <div style="
-                    display: flex;
-                    justify-content: center;
-                    align-items: center;
-                    margin-bottom: 30px;
-                ">
-                    <div style="
-                        width: 160px;
-                        height: 160px;
-                        border-radius: 50%;
-                        background: conic-gradient(#d9a441 ${percentage}%, rgba(217, 164, 65, 0.2) 0%);
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        box-shadow: 0 0 30px rgba(217, 164, 65, 0.3);
-                        position: relative;
-                    ">
-                        <div style="
-                            width: 145px;
-                            height: 145px;
-                            border-radius: 50%;
-                            background: #173750;
-                            display: flex;
-                            flex-direction: column;
-                            align-items: center;
-                            justify-content: center;
-                        ">
-                            <div style="font-size: 3rem; font-weight: 700; color: #d9a441;">${percentage}%</div>
-                            <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 4px;">${totalPoints}/${maxPoints}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Estadísticas principales -->
-                <div style="
-                    display: grid;
-                    grid-template-columns: 1fr 1fr 1fr;
-                    gap: 15px;
-                    margin-bottom: 30px;
-                ">
-                    <div style="
-                        background: rgba(16, 185, 129, 0.1);
-                        border: 1px solid rgba(16, 185, 129, 0.3);
-                        border-radius: 12px;
-                        padding: 15px;
-                        text-align: center;
-                    ">
-                        <div style="font-size: 1.2rem; margin-bottom: 8px;">🎯</div>
-                        <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Mejor</div>
-                        <div style="font-size: 1.1rem; color: #10b981; font-weight: 700;">${textoDistancia(bestRound.distance)}</div>
-                        <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">Ronda ${bestRound.round}</div>
-                    </div>
-
-                    <div style="
-                        background: rgba(245, 158, 11, 0.1);
-                        border: 1px solid rgba(245, 158, 11, 0.3);
-                        border-radius: 12px;
-                        padding: 15px;
-                        text-align: center;
-                    ">
-                        <div style="font-size: 1.2rem; margin-bottom: 8px;">📊</div>
-                        <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Promedio</div>
-                        <div style="font-size: 1.1rem; color: #f59e0b; font-weight: 700;">${textoDistancia(avgDistance)}</div>
-                        <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">${respondidas.length} respondidas</div>
-                    </div>
-
-                    <div style="
-                        background: rgba(239, 68, 68, 0.1);
-                        border: 1px solid rgba(239, 68, 68, 0.3);
-                        border-radius: 12px;
-                        padding: 15px;
-                        text-align: center;
-                    ">
-                        <div style="font-size: 1.2rem; margin-bottom: 8px;">⚠️</div>
-                        <div style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">Peor</div>
-                        <div style="font-size: 1.1rem; color: #ef4444; font-weight: 700;">${textoDistancia(worstRound.distance)}</div>
-                        <div style="font-size: 0.8rem; color: #64748b; margin-top: 4px;">Ronda ${worstRound.round}</div>
-                    </div>
-                </div>
-
-                <!-- Separador -->
-                <div style="height: 1px; background: linear-gradient(90deg, transparent, rgba(217, 164, 65, 0.3), transparent); margin-bottom: 25px;"></div>
-
-                <!-- Detalle de rondas -->
-                <div style="margin-bottom: 25px;">
-                    <h3 style="color: #fff; font-size: 1.1rem; margin: 0 0 15px 0; font-weight: 600;">Detalle de Rondas</h3>
-                    <div style="display: flex; flex-direction: column; gap: 12px; max-height: 300px; overflow-y: auto; padding-right: 10px;">
-                        ${roundsHistory.map(round => {
-        const badgeColor = colorDistancia(round.distance);
-        const badgeText = round.distance === null ? '⏱ Sin tiempo' : round.distance <= 50 ? '⭐ Excelente' : round.distance <= 200 ? '✨ Bueno' : '👎 Difícil';
-        return `
-                                <div style="
-                                    background: rgba(255, 255, 255, 0.05);
-                                    border-left: 4px solid ${badgeColor};
-                                    border-radius: 8px;
-                                    padding: 12px;
-                                    display: flex;
-                                    align-items: center;
-                                    justify-content: space-between;
-                                ">
-                                    <div style="flex: 1;">
-                                        <div style="color: #fff; font-weight: 600; margin-bottom: 4px;">Ronda ${round.round} - ${escapeHtml(round.target)}</div>
-                                        <div style="color: #94a3b8; font-size: 0.85rem;">
-                                            📏 ${textoDistancia(round.distance)}
-                                        </div>
-                                    </div>
-                                    <div style="display: flex; gap: 8px; align-items: center;">
-                                        <div style="
-                                            background: ${badgeColor}33;
-                                            color: ${badgeColor};
-                                            padding: 4px 10px;
-                                            border-radius: 20px;
-                                            font-size: 0.8rem;
-                                            font-weight: 600;
-                                        ">${badgeText}</div>
-                                        <div style="color: #d9a441; font-weight: 700; font-size: 1.1rem; min-width: 50px; text-align: right;">
-                                            ${round.points}
-                                        </div>
-                                    </div>
-                                </div>
-                            `;
-    }).join('')}
-                    </div>
-                </div>
-
-                <!-- Botones de acción -->
-                <div style="
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 12px;
-                    margin-top: 25px;
-                ">
-                    <button id="btnRestartGame" style="
-                        background: #d9a441;
-                        color: #10283a;
-                        border: none;
-                        padding: 12px 20px;
-                        border-radius: 10px;
-                        font-size: 1rem;
-                        font-weight: 600;
-                        cursor: pointer;
-                        transition: all 0.3s ease;
-                        box-shadow: 0 4px 15px rgba(217, 164, 65, 0.3);
-                    ">
-                        🔄 Reiniciar
-                    </button>
-                    <button id="btnBackToModes" style="
-                        background: rgba(255, 255, 255, 0.1);
-                        color: #d9a441;
-                        border: 1px solid rgba(217, 164, 65, 0.4);
-                        padding: 12px 20px;
-                        border-radius: 10px;
-                        font-size: 1rem;
-                        font-weight: 600;
-                        cursor: pointer;
-                        transition: all 0.3s ease;
-                    ">
-                        ← Volver
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // Inyectar el modal en el DOM
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-    // Inyectar estilos de animación si no existen
-    if (!document.getElementById('summary-modal-styles')) {
-        const style = document.createElement('style');
-        style.id = 'summary-modal-styles';
-        style.textContent = `
-            @keyframes fadeIn {
-                from { opacity: 0; }
-                to { opacity: 1; }
-            }
-            
-            @keyframes slideUp {
-                from {
-                    opacity: 0;
-                    transform: translateY(30px);
-                }
-                to {
-                    opacity: 1;
-                    transform: translateY(0);
-                }
-            }
-
-            #summary-modal::-webkit-scrollbar {
-                width: 8px;
-            }
-
-            #summary-modal::-webkit-scrollbar-track {
-                background: rgba(255, 255, 255, 0.05);
-                border-radius: 10px;
-            }
-
-            #summary-modal::-webkit-scrollbar-thumb {
-                background: rgba(217, 164, 65, 0.4);
-                border-radius: 10px;
-            }
-
-            #summary-modal::-webkit-scrollbar-thumb:hover {
-                background: rgba(217, 164, 65, 0.6);
-            }
-
-            #btnRestartGame:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 6px 20px rgba(217, 164, 65, 0.4);
-            }
-
-            #btnBackToModes:hover {
-                background: rgba(255, 255, 255, 0.15);
-                border-color: rgba(217, 164, 65, 0.6);
-            }
-        `;
-        document.head.appendChild(style);
+    if (rondas.length) {
+        const lista = nodo("ol", "resumen-rondas");
+        rondas.forEach((r) => {
+            const li = nodo("li");
+            const barra = nodo("progress", "resumen-barra");
+            barra.max = MAX_POINTS_PER_ROUND;
+            barra.value = r.points;
+            li.append(
+                nodo("span", "resumen-lugar", r.target),
+                nodo("span", "resumen-km", r.distance === undefined ? "" : textoDistancia(r.distance)),
+                nodo("span", "resumen-puntos", num(r.points)),
+                barra
+            );
+            lista.append(li);
+        });
+        caja.append(lista);
     }
 
-    // Agregar event listeners con pequeño delay
-    setTimeout(() => {
-        const overlay = document.getElementById('summary-overlay');
-        const btnRestart = document.getElementById('btnRestartGame');
-        const btnBack = document.getElementById('btnBackToModes');
+    const pie = nodo("div", "resumen-botones");
+    botones.forEach(({ clave, principal, accion }) => {
+        const btn = nodo("button", principal ? "primary-btn" : "secondary-btn", t(clave));
+        btn.addEventListener("click", () => accion(btn));
+        pie.append(btn);
+    });
+    caja.append(pie);
+    fondo.append(caja);
+    document.body.append(fondo);
+    pie.firstElementChild.focus();
+}
 
-        if (btnRestart) {
-            btnRestart.addEventListener('click', () => {
-                overlay.remove();
-                restartGame();
-            });
-        }
+function cerrarResumen() {
+    document.getElementById("summary-overlay")?.remove();
+}
 
-        if (btnBack) {
-            btnBack.addEventListener('click', () => {
-                overlay.remove();
-                showScreen(screenModes);
-            });
-        }
+function volverAModos() {
+    cerrarResumen();
+    clearGameData();
+    showScreen(screenModes);
+}
 
-        // Cerrar al hacer click en el overlay (opcional)
-        if (overlay) {
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) {
-                    overlay.remove();
-                    showScreen(screenModes);
-                }
-            });
-        }
-    }, 100);
+const BOTON_VOLVER = { clave: "button.backModes", accion: volverAModos };
+const BOTON_MAPA = { clave: "button.viewMap", accion: cerrarResumen };
+
+function notaRecord(mode, puntos) {
+    const nuevo = savePersonalRecord(mode, puntos);
+    return nuevo
+        ? { texto: t("summary.newRecord"), record: true }
+        : { texto: formatI18n("summary.record", { points: getPersonalRecord(mode).toLocaleString(currentLanguage) }) };
+}
+
+function mostrarResumenPartida() {
+    if (currentMode === "diario") {
+        mostrarResumenReto(guardarReto(fechaRetoEnCurso, roundsHistory.map((r) => r.points)), roundsHistory);
+        return;
+    }
+    const respondidas = roundsHistory.filter((r) => r.distance !== null);
+    const notas = [notaRecord(currentMode, totalScore)];
+    if (respondidas.length) {
+        const media = respondidas.reduce((s, r) => s + r.distance, 0) / respondidas.length;
+        notas.push({ texto: formatI18n("summary.average", { km: textoDistancia(media) }) });
+    }
+    mostrarResumen({
+        titulo: t("summary.title"),
+        total: totalScore,
+        maximo: MAX_ROUNDS * MAX_POINTS_PER_ROUND,
+        notas,
+        rondas: roundsHistory,
+        botones: [{ clave: "trivialGlobal.result.playAgain", principal: true, accion: restartGame }, BOTON_MAPA, BOTON_VOLVER]
+    });
+}
+
+// "rondas" solo se conoce recién jugado; si se vuelve a abrir, los lugares salen de la fecha
+function mostrarResumenReto(reto, rondas = null) {
+    const lugares = lugaresDelReto(reto.fecha);
+    const botones = [{ clave: "daily.share", principal: true, accion: (btn) => compartirReto(reto, btn) }];
+    if (rondas) botones.push(BOTON_MAPA);
+    botones.push(BOTON_VOLVER);
+    mostrarResumen({
+        titulo: t("daily.done"),
+        total: reto.puntos.reduce((a, b) => a + b, 0),
+        maximo: MAX_ROUNDS * MAX_POINTS_PER_ROUND,
+        notas: [{ texto: formatI18n(reto.racha === 1 ? "daily.streakOne" : "daily.streak", { days: reto.racha }) }, { texto: t("daily.tomorrow") }],
+        rondas: rondas || reto.puntos.map((points, i) => ({ target: etiquetaLugar(lugares[i]), points })),
+        botones
+    });
 }
 
 function addArrowToLine(line, targetLat, targetLng, container = null) {
@@ -854,14 +644,8 @@ function centerMapOnTarget() {
     if (currentTarget && !roundFinished) {
         map.setView([currentTarget.lat, currentTarget.lng], ROUND_START_ZOOM);
         const roundMessage = document.getElementById("round-message");
-        roundMessage.textContent = "Mapa centrado en la ubicación objetivo.";
+        roundMessage.textContent = t("game.centered");
     }
-}
-
-function formatCoordinates(lat, lng) {
-    const latDir = lat >= 0 ? 'N' : 'S';
-    const lngDir = lng >= 0 ? 'E' : 'O';
-    return `${Math.abs(lat).toFixed(2)}° ${latDir}, ${Math.abs(lng).toFixed(2)}° ${lngDir}`;
 }
 
 // Al acabar se ocultan estos botones: sin esto, la siguiente partida empezaba sin "Confirmar"
@@ -872,7 +656,7 @@ function restaurarBotonesJuego() {
 }
 
 function restartGame() {
-    document.getElementById("summary-overlay")?.remove();
+    cerrarResumen();
 
     if (currentMode === "clasico" || currentMode === "aeropuertos" || currentMode === "hospitales") {
         startClassicGame();
@@ -887,8 +671,12 @@ function restartGame() {
 // ===== MODO MARATÓN =====
 
 let maratonLives = 3;
-const MARATON_MAX_DISTANCE_FAIL = 400; // km para perder una vida
 const MARATON_LIVES_TOTAL = 3;
+
+// Km para perder una vida: 400 en toda España, menos si se juega en una zona
+function limiteMaraton() {
+    return escalaPuntos() * 4;
+}
 
 function updateLivesDisplay() {
     const display = document.getElementById("lives-display");
@@ -907,6 +695,7 @@ function updateLivesDisplay() {
 function startMaratonGame() {
     clearGameData();
     restaurarBotonesJuego();
+    encuadrarMinimapa();
     maratonLives = MARATON_LIVES_TOTAL;
     // En maratón no hay límite de rondas fijo, usamos un contador de rondas extendido
     updateLivesDisplay();
@@ -929,15 +718,14 @@ function nextMaratonRound() {
     if (btnConfirmGuess) btnConfirmGuess.style.display = "block";
     if (btnCenterMap) btnCenterMap.style.display = "block";
 
-    roundMessage.textContent = `Ronda ${currentRound} | Vidas: ${maratonLives}/${MARATON_LIVES_TOTAL} — Localiza el municipio`;
+    roundMessage.textContent = formatI18n("marathon.round", { round: currentRound, lives: maratonLives, km: limiteMaraton() });
     updateLivesDisplay();
 }
 
 function confirmMaratonGuess() {
     const roundMessage = document.getElementById("round-message");
-    if (roundFinished) return;
     if (!currentTarget || !guessMarker) {
-        roundMessage.textContent = "Primero marca tu respuesta en el mini mapa.";
+        roundMessage.textContent = t("game.markFirst");
         return;
     }
 
@@ -953,7 +741,7 @@ function confirmMaratonGuess() {
     if (scoreSpan) scoreSpan.textContent = totalScore;
 
     // Perder vida si el error es grande
-    if (distanceKm > MARATON_MAX_DISTANCE_FAIL) {
+    if (distanceKm > limiteMaraton()) {
         maratonLives--;
         updateLivesDisplay();
     }
@@ -965,7 +753,7 @@ function confirmMaratonGuess() {
     });
     L.marker([guessLatLng.lat, guessLatLng.lng], { icon: guessMarkerMainIcon })
         .addTo(map)
-        .bindPopup(`<strong style="color:#3b82f6">📍 Tu respuesta</strong><br>Distancia: ${distanceKm.toFixed(1)} km`);
+        .bindPopup(`<strong style="color:#3b82f6">📍 ${t("map.yourGuess")}</strong><br>${textoDistancia(distanceKm)}`);
 
     const correctMarkerIcon = L.divIcon({
         html: `<div style="width:32px;height:32px;background:#ef4444;border:3px solid #b91c1c;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(239,68,68,0.6)"></div>`,
@@ -973,7 +761,7 @@ function confirmMaratonGuess() {
     });
     L.marker([currentTarget.lat, currentTarget.lng], { icon: correctMarkerIcon })
         .addTo(map)
-        .bindPopup(`<strong style="color:#ef4444">📍 ${escapeHtml(etiquetaLugar(currentTarget))}</strong><br>Puntos: ${points}`)
+        .bindPopup(`<strong style="color:#ef4444">📍 ${escapeHtml(etiquetaLugar(currentTarget))}</strong><br>${t("result.points")}: ${points}`)
         .openPopup();
 
     const maratonDistanceLine = L.polyline([
@@ -990,63 +778,42 @@ function confirmMaratonGuess() {
     );
     showRoundResultPanel(distanceKm, points, etiquetaLugar(currentTarget));
 
-    const lifeMsg = distanceKm > MARATON_MAX_DISTANCE_FAIL ? ` ❤️ −1 vida (${maratonLives} restantes)` : "";
-    roundMessage.textContent = `Era ${etiquetaLugar(currentTarget)}. Distancia: ${distanceKm.toFixed(1)} km. +${points} pts.${lifeMsg}`;
+    roundsHistory.push({
+        round: currentRound,
+        guessLat: guessLatLng.lat,
+        guessLng: guessLatLng.lng,
+        targetLat: currentTarget.lat,
+        targetLng: currentTarget.lng,
+        target: etiquetaLugar(currentTarget),
+        distance: distanceKm,
+        points
+    });
+    const vidaMenos = distanceKm > limiteMaraton() ? ` ${formatI18n("marathon.lifeLost", { lives: maratonLives })}` : "";
+    roundMessage.textContent = formatI18n("game.roundResult", { place: etiquetaLugar(currentTarget), km: textoDistancia(distanceKm), points }) + vidaMenos;
+    actualizarBotonPista();
 
     if (maratonLives <= 0) {
         partidaTerminada = true;
-        programarTarea(endMaratonGame, 2500);
+        prepararSiguiente(endMaratonGame, "button.results");
+        programarTarea(ejecutarSiguiente, 5000);
     } else {
-        programarTarea(nextMaratonRound, 3000);
+        prepararSiguiente(nextMaratonRound);
     }
 }
 
 function endMaratonGame() {
-    const btnConfirmGuess = document.getElementById("btn-confirm-guess");
-    const btnCenterMap = document.getElementById("btn-center-map");
-    const btnRestartGame = document.getElementById("btn-restart-game");
-    const roundMessage = document.getElementById("round-message");
-
-    if (btnConfirmGuess) btnConfirmGuess.style.display = "none";
-    if (btnCenterMap) btnCenterMap.style.display = "none";
-    if (btnRestartGame) btnRestartGame.style.display = "block";
-    roundMessage.textContent = `¡Se acabaron las vidas! Rondas completadas: ${currentRound}. Puntuación: ${totalScore}.`;
-
-    // Guardar récord de maratón
-    const isNewRecord = savePersonalRecord("maraton", totalScore);
-
-    // Mostrar modal simple de fin de maratón
-    const prevRecord = getPersonalRecord("maraton");
-    const modalHTML = `
-        <div id="summary-overlay" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.85);z-index:9998;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.3s ease-out">
-            <div style="background:linear-gradient(135deg,#173750,#173750);border:2px solid rgba(239,68,68,0.4);border-radius:20px;padding:40px;max-width:480px;width:90%;text-align:center;animation:slideUp 0.4s ease-out">
-                <div style="font-size:3rem;margin-bottom:12px">💀</div>
-                <h2 style="color:#fff;font-size:1.8rem;margin:0 0 8px 0;font-weight:700">¡Sin vidas!</h2>
-                <div style="color:#94a3b8;font-size:1rem;margin-bottom:24px">Modo Maratón finalizado</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px">
-                    <div style="background:rgba(30,144,255,0.1);border:1px solid rgba(30,144,255,0.3);border-radius:12px;padding:16px">
-                        <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:6px">Rondas</div>
-                        <div style="color:#d9a441;font-size:2rem;font-weight:700">${currentRound}</div>
-                    </div>
-                    <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:12px;padding:16px">
-                        <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:6px">Puntuación</div>
-                        <div style="color:#10b981;font-size:2rem;font-weight:700">${totalScore}</div>
-                    </div>
-                </div>
-                ${isNewRecord ? `<div style="color:#fbbf24;font-weight:700;margin-bottom:16px">🎉 ¡Nuevo récord personal!</div>` : `<div style="color:#64748b;font-size:0.85rem;margin-bottom:16px">Récord anterior: ${prevRecord} pts</div>`}
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                    <button id="btnMaratonRestart" style="background:linear-gradient(135deg,#d9a441,#c08f33);color:#fff;border:none;padding:12px;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer">🔄 Reiniciar</button>
-                    <button id="btnMaratonBack" style="background:rgba(255,255,255,0.1);color:#d9a441;border:1px solid rgba(30,144,255,0.4);padding:12px;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer">← Volver</button>
-                </div>
-            </div>
-        </div>
-    `;
-    document.body.insertAdjacentHTML("beforeend", modalHTML);
-    setTimeout(() => {
-        const overlay = document.getElementById("summary-overlay");
-        const btnR = document.getElementById("btnMaratonRestart");
-        const btnB = document.getElementById("btnMaratonBack");
-        if (btnR) btnR.addEventListener("click", () => { overlay.remove(); restartGame(); });
-        if (btnB) btnB.addEventListener("click", () => { overlay.remove(); showScreen(screenModes); });
-    }, 100);
+    document.getElementById("btn-confirm-guess").style.display = "none";
+    document.getElementById("btn-center-map").style.display = "none";
+    document.getElementById("btn-restart-game").style.display = "block";
+    document.getElementById("round-message").textContent = t("marathon.over");
+    removeRoundResultPanel();
+    dibujarRondas();
+    mostrarResumen({
+        titulo: t("marathon.over"),
+        total: totalScore,
+        maximo: 0,
+        notas: [notaRecord("maraton", totalScore), { texto: formatI18n("marathon.rounds", { rounds: currentRound }) }],
+        rondas: roundsHistory.slice(-10),
+        botones: [{ clave: "trivialGlobal.result.playAgain", principal: true, accion: restartGame }, BOTON_MAPA, BOTON_VOLVER]
+    });
 }
