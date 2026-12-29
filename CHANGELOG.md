@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.2.2 (29-12-2026)
+
+- Hospitales: recuperados 51 de los 53 retirados en la 1.2.1, buscados uno a uno y situados sobre su edificio en la foto aérea del IGN. Quedan 846.
+- Nombres al día: Clínicas del Sur pasa a Hospiten Estepona y Casta Guadarrama a Neural Mentalia Guadarrama.
+- Siguen fuera 2: «Ita Clinic Bcn» de Murcia (está en Sevilla y ya figuraba allí) y «Servicios Sanitarios y Asistenciales» de Ciudad Real (sin localizar).
+
 ## 1.2.1 (29-12-2026)
 
 - Hospitales: contrastados los 848 con su dirección oficial y, en 142 dudosos, con los edificios del IGN y la foto aérea.
@@ -7,7 +13,6 @@
   - 53 retirados por no poder confirmar su sitio. Quedan 795.
 - Municipios: comprobados los 8.132 con los límites municipales. Movidos 8 que caían fuera del casco: Galdakao, Erandio, Moaña, Valle de Losa, Valderrueda, El Pinar de El Hierro, Los Cortijos y Les Masies de Voltregà.
 
-Hospitales retirados, pendientes de situar: Hospital General de Valdepeñas (Valdepeñas); Hospital  de Neurotraumatología y Rehabilitación del H.U. Virgen de Las Nieves (Granada); Hospital de Alta Resolución de  Guadix (Guadix); Hospital Metropolitano de Jaén (Jaén); Centro Hospitalario de Alta Resolución de Cazorla (Cazorla); Hospital Neurotraumatológico del H.U. de Jaén (Jaén); Residencia Terraferma (Alpicat); Clínica Ponferrada Recoletas (Ponferrada); Centro Sociosanitario de Convalecencia Nuestra Señora Virgen del Carmen (Calahorra); Hospital Los Madroños (Brunete); Hospital Hestia Madrid (Madrid); Hospital Psiquiátrico Doctor Rodríguez Lafora (Madrid); Fremap Hospital Majadahonda (Majadahonda); Fundación Cudeca. Centro de Cuidados Paliativos (Benalmádena); Hospital Vithas Xanit Estepona (Estepona); Clínicas del Sur Slu (Estepona); Helicópteros Sanitarios Hospital (Marbella); Clínica El Seranil (Vélez-Málaga); Hospital Rafael Méndez (Lorca); Unidad de Rehabilitación de Larga Estancia (Sádaba); Hospiten Lanzarote (Tías); Hospital Quirón Salud Costa Adeje (Adeje); Fremap Hospital y Centro de Rehabilitación de Sevilla (Sevilla); Hospital Virgen del Mirón (Complejo Asistencial de Soria) (Soria); Hospital del Vendrell (Vendrell, El); Centro de Tratamiento de Drogodependientes El Alba (Toledo); Hospital Nisa Aguas Vivas (Carcaixent); Hospital Casaverde Valladolid (Valladolid); Centro Sociosanitario de Plasencia (Plasencia); Hospital Quirón Campo de Gibraltar (Barrios, Los); Hospital Viamed Novo Sancti Petri (Chiclana de la Frontera); Hospital General de Almansa (Almansa); Centro Sociosanitario de Mérida (Mérida); Hospital Don Benito-Villanueva de La Serena (Don Benito); Hestia Gracia (Barcelona); Fundacio Hospital de L'Esperit Sant (Santa Coloma de Gramenet); Clinica Sant Josep (Vic); Ita Maresme (Argentona); Servicios Sanitarios y Asistenciales (Ciudad Real); U.R.R. de Enfermos Psíquicos Alcohete (Yebes); Sant Joan de Deu Terres de Lleida (Almacelles); Fundación Hospital Calahorra (Calahorra); Casta Guadarrama (Guadarrama); Centro de Reproducción Asistida de Marbella (Ceram) (Marbella); Ita Clinic Bcn, S L (Murcia); Unidad Rehabilitadora de Media Estancia Profesor Rey Ardid (Zaragoza); Vithas Hospital Santa Catalina (Palmas de Gran Canaria, Las); Clínica Jorgani (Teguise); Unidad de Rehabilitación Psiquiátrica Nuestra Señora de La Fuencisla (Palazuelos de Eresma); Villablanca Serveis Assistencials, Sa (Reus); Hospital Psiquiatrico Provincial (Bétera); Comunitat Terapeutica Arenys de Munt (Arenys de Munt); Hospital Comarcal de Sant Bernabé (Berga).
 
 ## 1.2.0 (29-12-2026)
 
