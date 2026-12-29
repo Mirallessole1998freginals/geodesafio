@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.2.3 (29-12-2026)
+
+- Hospitales: segunda revisión de los 846 con fuentes independientes de la dirección (Wikidata e IGN) y foto aérea.
+  - 354 recolocados: 44 estaban a más de 1 km y 104 entre 300 m y 1 km. El resto son ajustes menores.
+  - La comprobación de la 1.2.1 no bastaba: usaba el mismo buscador de direcciones del que salían los datos.
+  - Quedan unos 50 centros situados solo por su dirección. Dudoso: Hospital Ribera Badajoz.
+- Nombres corregidos: Carlos III, Felipe II, Enfermera Isabel Zendal, HM Rivas, HLA Moncloa, HLA La Vega y HLA Montpellier.
+- Aeródromos: comprobados en foto aérea los 6 que tenían una sola fuente. No cambia ninguno.
+
 ## 1.2.2 (29-12-2026)
 
 - Hospitales: recuperados 51 de los 53 retirados en la 1.2.1, buscados uno a uno y situados sobre su edificio en la foto aérea del IGN. Quedan 846.

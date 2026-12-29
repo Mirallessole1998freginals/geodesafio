@@ -20,6 +20,7 @@ Abre <http://localhost:8000>. No hay que instalar ni compilar nada.
 - Minimapa: © OpenStreetMap contributors
 - Municipios: relación del INE a 1-1-2026, con los cambios de nombre registrados hasta el 29-12-2026; población a 1-1-2025. Elaboración propia con datos de www.ine.es
 - Coordenadas y altitud: IGN, CC BY 4.0. Hospitales añadidos: Catálogo Nacional de Hospitales, situados con CartoCiudad (IGN)
+- Hospitales: Catálogo Nacional de Hospitales; posiciones contrastadas con Wikidata (CC0) y el IGN
 - Recopilaciones: codeforspain/ds-organizacion-administrativa y cristianemek/datos-referencia (CC BY 4.0)
 
 Leaflet 1.9.4 (BSD-2) y fuentes Barlow (OFL) incluidas en el proyecto.
