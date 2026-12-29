@@ -1,0 +1,147 @@
+/* ============================================
+   RESPONSIVE.CSS — adaptaciones (siempre al final)
+   ============================================ */
+
+@media (max-width: 900px) {
+    .welcome-content,
+    .tutorial-main-content {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .modes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .welcome-container,
+    .modes-content,
+    .tutorial-wrapper {
+        padding: 28px 20px;
+    }
+
+    /* Juego: mapa arriba, panel abajo */
+    .game-layout {
+        flex-direction: column;
+    }
+
+
+    .ui-panel {
+        position: relative;
+        top: auto;
+        right: auto;
+        width: 100%;
+        max-height: 40vh;
+        border-radius: 0;
+        border-width: 1px 0 0;
+        box-shadow: none;
+        background: var(--tinta);
+    }
+
+    #guess-map-wrapper {
+        width: 180px;
+        height: 135px;
+        bottom: 8px;
+        right: 8px;
+        max-width: 55%;
+        max-height: 45%;
+    }
+
+    /* El JS pone el tamaño en línea; ampliado ocupa todo el mapa y deja el panel a la vista */
+    #guess-map-wrapper.ampliado {
+        inset: 8px;
+        width: auto !important;
+        height: auto !important;
+        max-width: none;
+        max-height: none;
+    }
+
+    #guess-map-wrapper.ampliado #guess-map {
+        width: 100% !important;
+        height: 100% !important;
+    }
+
+    .credits-support-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .question-box {
+        padding: 22px;
+    }
+
+    .options-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .trivial-submode-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trivial-info {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .settings-header,
+    .settings-body,
+    .settings-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .settings-footer {
+        flex-direction: column-reverse;
+    }
+
+    .settings-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 560px) {
+    .modes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tutorial-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .stat-item + .stat-item {
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid var(--linea-suave);
+    }
+
+    .tutorial-buttons > * {
+        flex: 1 1 100%;
+    }
+
+    .btn-welcome {
+        width: 100%;
+    }
+}
+
+@media (max-width: 380px) {
+    .trivial-submode-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #guess-map-wrapper {
+        width: 140px;
+        height: 105px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

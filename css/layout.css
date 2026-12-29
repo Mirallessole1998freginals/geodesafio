@@ -1,0 +1,207 @@
+/* ============================================
+   LAYOUT.CSS — pantallas y estructura
+   ============================================ */
+
+.app-main {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 160ms ease-out;
+}
+
+/* Pantallas de menú: fondo de tinta con curvas de nivel */
+#screen-welcome,
+#screen-modes,
+#screen-tutorial,
+#screen-trivial {
+    background-color: var(--tinta);
+    background-image: var(--curvas);
+    background-size: 640px 640px;
+    overflow-y: auto;
+    /* Arriba + margin:auto en el hijo: centra si cabe y hace scroll si no
+       (con justify-content:center el contenido largo quedaba cortado) */
+    justify-content: flex-start;
+}
+
+/* JUEGO */
+
+.game-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    position: relative;
+}
+
+/* Contenedor del mapa: la cruz y el minimapa se colocan respecto a él */
+.map-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+#map {
+    width: 100%;
+    height: 100%;
+    background: #1b2a33;
+    position: relative;
+    z-index: 0; /* sus controles no tapan el minimapa */
+}
+
+/* Cruz fija en el centro del mapa */
+#map-crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    z-index: 450;
+    pointer-events: none;
+}
+
+#map-crosshair::before,
+#map-crosshair::after {
+    content: "";
+    position: absolute;
+    background: var(--baliza);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+#map-crosshair::before {
+    left: 10px;
+    top: 0;
+    width: 2px;
+    height: 22px;
+}
+
+#map-crosshair::after {
+    top: 10px;
+    left: 0;
+    width: 22px;
+    height: 2px;
+}
+
+/* Minimapa para marcar la respuesta */
+#guess-map-wrapper {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 260px;
+    height: 200px;
+    z-index: 500;
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    /* El JS fija el tamaño en px; esto evita que tape todo en pantallas pequeñas */
+    max-width: calc(100% - 32px);
+    max-height: calc(100% - 32px);
+}
+
+#guess-map {
+    max-width: 100%;
+    max-height: 100%;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--tinta);
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    background: #1b2a33;
+    cursor: crosshair;
+}
+
+#guess-map-wrapper:hover #guess-map {
+    border-color: var(--meseta);
+}
+
+.map-credits {
+    position: absolute;
+    bottom: 3px;
+    left: 6px;
+    font-size: 10px;
+    color: #fff;
+    background: rgba(16, 40, 58, 0.75);
+    padding: 1px 5px;
+    border-radius: 2px;
+    z-index: 1000;
+}
+
+.map-credits a {
+    color: inherit;
+}
+
+/* ===== PORTADA (index.html) ===== */
+
+.portada {
+    background: var(--tinta) url("../assets/img/portada.webp") center / cover no-repeat;
+    display: flex;
+    align-items: flex-end;
+}
+
+.portada::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(16, 40, 58, 0.92) 0%, rgba(16, 40, 58, 0.55) 35%, rgba(16, 40, 58, 0) 65%);
+    pointer-events: none;
+}
+
+.portada-texto {
+    position: relative;
+    padding: 0 48px 56px;
+    max-width: 640px;
+    animation: rise 400ms ease-out;
+}
+
+.portada-texto h1 {
+    font-size: clamp(3.5rem, 10vw, 7.5rem);
+    line-height: 0.9;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+
+.portada-texto p {
+    margin: 16px 0 28px;
+    font-size: 1.15rem;
+    color: var(--texto);
+    max-width: 36ch;
+}
+
+.portada-btn {
+    display: inline-block;
+    padding: 14px 36px;
+    background: var(--meseta);
+    color: var(--texto-tinta);
+    text-decoration: none;
+    border-radius: var(--r-control);
+    font-family: var(--fuente-titulo);
+    font-size: 1.5rem;
+    font-weight: 700;
+    transition: background-color var(--rapida);
+}
+
+.portada-btn:hover {
+    background: var(--meseta-hover);
+}
+
+@media (max-width: 560px) {
+    .portada-texto {
+        padding: 0 20px 36px;
+    }
+}

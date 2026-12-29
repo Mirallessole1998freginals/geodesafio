@@ -1,0 +1,150 @@
+/* ============================================
+   BASE.CSS — tokens, fuentes, reset
+   Paleta inspirada en una carta aeronáutica:
+   tinta azul de fondo, ocre de meseta para la
+   acción principal y rojo baliza para avisos.
+   ============================================ */
+
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../assets/fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../assets/fonts/barlow-condensed-latin-700-normal.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("../assets/fonts/barlow-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("../assets/fonts/barlow-latin-500-normal.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Barlow";
+    src: url("../assets/fonts/barlow-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+}
+
+:root {
+    /* Superficies */
+    --tinta: #10283a;
+    --tinta-2: #173750;
+    --tinta-3: #1f4663;
+    --linea: #2d5674;
+    --linea-suave: rgba(157, 179, 192, 0.18);
+
+    /* Acentos */
+    --meseta: #d9a441;
+    --meseta-hover: #e6b65a;
+    --baliza: #e5483a;
+    --pino: #4fa37a;
+    --cielo: #7fb6d6;
+
+    /* Texto */
+    --texto: #e8eef0;
+    --texto-suave: #9db3c0;
+    --texto-tinta: #10283a;
+
+    /* Superficie clara (trivial) */
+    --papel: #eef3f2;
+    --papel-2: #dfe7e6;
+
+    /* Tipografía */
+    --fuente-titulo: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --fuente: "Barlow", "Segoe UI", system-ui, sans-serif;
+
+    /* Radios: controles pequeños, paneles algo más */
+    --r-control: 4px;
+    --r-panel: 8px;
+
+    --rapida: 120ms ease-out;
+    --normal: 200ms ease-out;
+
+    /* Curvas de nivel, imagen estática (no se repinta) */
+    --curvas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none' stroke='%239db3c0' stroke-opacity='.09' stroke-width='1.2'%3E%3Cpath d='M120 90c60-40 170-30 210 20s10 120-60 140-190 10-210-50 0-80 60-110z'/%3E%3Cpath d='M140 115c45-28 130-20 160 16s6 88-46 102-142 8-156-38 0-58 42-80z'/%3E%3Cpath d='M165 140c30-16 85-10 104 12s2 54-30 62-90 4-98-24 2-36 24-50z'/%3E%3Cpath d='M195 160c14-6 38-3 46 7s-2 24-15 26-38 0-41-12 2-16 10-21z'/%3E%3Cpath d='M420 330c80-30 190 10 200 90s-70 150-170 150-170-60-150-140 40-80 120-100z'/%3E%3Cpath d='M440 360c60-20 140 10 146 66s-52 108-124 108-122-44-108-102 30-56 86-72z'/%3E%3Cpath d='M462 392c38-12 90 8 92 42s-34 68-78 68-76-28-68-64 20-36 54-46z'/%3E%3Cpath d='M484 420c16-5 38 4 38 18s-14 28-32 28-32-12-28-27 8-15 22-19z'/%3E%3Cpath d='M-20 470c70-20 160 0 190 60s-10 130-110 130'/%3E%3Cpath d='M-20 500c50-12 120 2 140 46s-8 96-80 100'/%3E%3Cpath d='M520 40c50 10 120 60 120 60'/%3E%3Cpath d='M500 70c60 6 140 64 140 64'/%3E%3C/svg%3E");
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--fuente);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--texto);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--tinta);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--fuente-titulo);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.005em;
+}
+
+button {
+    font-family: inherit;
+    color: inherit;
+}
+
+:focus-visible {
+    outline: 2px solid var(--meseta);
+    outline-offset: 2px;
+}
+
+/* Animaciones: solo opacidad y transform, que van por GPU */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Alias que aún usa el JS en estilos en línea */
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}

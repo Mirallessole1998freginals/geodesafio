@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.ign.es https://tile.openstreetmap.org https://server.arcgisonline.com; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>GeoDesafío - Juego</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+
+    <link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/game.css">
+    <link rel="stylesheet" href="css/modes.css">
+    <link rel="stylesheet" href="css/trivial.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+
+<body>
+    <main class="app-main">
+        <!-- PANTALLA DE BIENVENIDA -->
+        <section id="screen-welcome" class="screen active">
+            <div class="welcome-container">
+                <div class="welcome-content">
+                    <div class="welcome-header">
+                        <h1 class="welcome-title" data-i18n="game.title">GeoDesafío</h1>
+                        <p class="welcome-subtitle" data-i18n="menu.welcome">Apareces sobre un punto de España visto
+                            desde el satélite. Marca en el mapa dónde crees que estás.</p>
+                        <div class="welcome-actions">
+                            <button id="btn-start-from-welcome" class="btn-welcome">
+                                <span class="btn-welcome-text" data-i18n="menu.continue">Jugar</span>
+                            </button>
+                            <span class="welcome-hint">5 rondas por partida, hasta 5.000 puntos cada una</span>
+                        </div>
+                    </div>
+
+                    <aside class="welcome-legend" aria-label="Qué hay en el juego">
+                        <h2>En el mapa</h2>
+                        <ul>
+                            <li><span class="legend-key k-municipio"></span><span class="legend-num">8.132</span><span
+                                    class="legend-text">municipios</span></li>
+                            <li><span class="legend-key k-aero"></span><span class="legend-num">380</span><span
+                                    class="legend-text">aeropuertos, aeródromos y helipuertos</span></li>
+                            <li><span class="legend-key k-hospital"></span><span class="legend-num">838</span><span
+                                    class="legend-text">hospitales</span></li>
+                            <li><span class="legend-key k-mundo"></span><span class="legend-num">8</span><span
+                                    class="legend-text">modos, también trivial y banderas del mundo</span></li>
+                        </ul>
+                    </aside>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA SELECCIÓN DE MODOS -->
+        <section id="screen-modes" class="screen">
+            <div class="modes-content">
+                <h2 data-i18n="game.title">GeoDesafío</h2>
+                <p data-i18n="menu.chooseMode">Elige tu modo de juego favorito</p>
+
+                <div class="modes-grid">
+                    <button class="mode-btn" data-mode="clasico">
+                        <span class="mode-btn-text" data-i18n="mode.classic">Clásico</span>
+                        <span class="mode-btn-desc" data-i18n="mode.classic.desc">Localiza municipios con zoom variable.
+                            Derrota tu puntaje anterior
+                            en 5 rondas.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="rapido">
+                        <span class="mode-btn-text" data-i18n="mode.fast">Rápido</span>
+                        <span class="mode-btn-desc" data-i18n="mode.fast.desc">¡Contrarreloj! 30 segundos por ronda.
+                            Velocidad y precisión al
+                            máximo.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="aeropuertos">
+                        <span class="mode-btn-text" data-i18n="mode.airports">Aeropuertos</span>
+                        <span class="mode-btn-desc" data-i18n="mode.airports.desc">Identifica aeropuertos y helipuertos
+                            españoles. Mide tu conocimiento
+                            aéreo.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="hospitales">
+                        <span class="mode-btn-text" data-i18n="mode.hospitals">Hospitales</span>
+                        <span class="mode-btn-desc" data-i18n="mode.hospitals.desc">Identifica hospitales españoles.
+                            Mide tu conocimiento
+                            sanitario.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="trivial">
+                        <span class="mode-btn-text" data-i18n="mode.trivia">Trivial</span>
+                        <span class="mode-btn-desc" data-i18n="mode.trivia.desc">Preguntas sobre geografía española.
+                            Demuestra tus conocimientos sin
+                            mapa.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="trivialGlobal">
+                        <span class="mode-btn-text" data-i18n="mode.trivialGlobal">Trivial Global</span>
+                        <span class="mode-btn-desc" data-i18n="mode.trivialGlobal.desc">Preguntas globales con banderas,
+                            capitales y continentes.</span>
+                    </button>
+                    <button class="mode-btn" data-mode="maraton">
+                        <span class="mode-btn-text" data-i18n="mode.marathon">Maratón</span>
+                        <span class="mode-btn-desc" data-i18n="mode.marathon.desc">3 vidas. Adivina sin límite de rondas. ¡Aguanta todo lo que puedas!</span>
+                    </button>
+                    <button class="mode-btn" data-mode="banderas">
+                        <span class="mode-btn-text" data-i18n="mode.flags">Banderas</span>
+                        <span class="mode-btn-desc" data-i18n="mode.flags.desc">¿Reconoces las banderas del mundo? 10 preguntas contrarreloj.</span>
+                    </button>
+                    <button class="mode-btn" id="btn-open-settings">
+                        <span class="mode-btn-text" data-i18n="settings.title">Ajustes</span>
+                        <span class="mode-btn-desc" data-i18n="settings.desc">Personaliza tu experiencia de juego: tema,
+                            dificultad, controles y
+                            más.</span>
+                    </button>
+                </div>
+
+                <!-- CRÉDITOS Y SOPORTE -->
+                <div class="credits-support-container">
+                    <!-- Créditos -->
+                    <div class="info-box credits-box">
+                        <div class="info-box-header">
+                            <h3 data-i18n="menu.credits">Créditos</h3>
+                        </div>
+                        <div class="info-box-content">
+                            <p><strong>Desarrollado por:</strong> Victor Miralles Sole</p>
+                            <p><strong>Versión:</strong> 1.1.0</p>
+                        <p>
+                                Mapa: © OpenStreetMap contributors<br>
+                                Foto aérea: PNOA CC BY 4.0 scne.es
+                            </p>
+                            <a href="#" class="credits-link" id="btn-open-credits-modal">Ver más</a>
+                        </div>
+                    </div>
+<!-- Soporte -->
+                    <div class="info-box support-box">
+                        <div class="info-box-header">
+                            <h3 data-i18n="menu.support">Soporte</h3>
+                        </div>
+                        <div class="info-box-content">
+                            <p data-i18n="menu.supportDesc">¿Encontraste un bug o tienes sugerencias?</p>
+                            <div class="support-buttons">
+                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-report-bug">
+                                    Reportar un fallo
+                                </a>
+                                <a href="https://discord.gg/ZHm96FAr5Q" target="_blank" rel="noopener noreferrer" class="support-btn" id="btn-suggestions">
+                                    Enviar una sugerencia
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-back-to-home" class="secondary-btn" data-i18n="button.backHome">Volver al
+                    inicio</button>
+            </div>
+        </section>
+
+        <!-- PANTALLA TUTORIAL -->
+        <section id="screen-tutorial" class="screen">
+            <div class="tutorial-wrapper">
+                <div class="tutorial-modal">
+                    <div class="tutorial-header">
+                        <div class="tutorial-mode-label" id="tutorial-mode-label">MODO CLÁSICO</div>
+                        <h2 data-i18n="tutorial.howTo">Cómo Jugar</h2>
+                    </div>
+
+                    <div class="tutorial-main-content">
+                        <div class="tutorial-text">
+                            <h3 id="tutorial-subtitle">Demuestra tu conocimiento geográfico</h3>
+                            <div class="tutorial-steps" id="tutorial-steps-container">
+                                <!-- Los pasos se generarán aquí desde JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="tutorial-visual">
+                            <div class="visual-box">
+                                <div class="visual-content">
+                                    <div class="map-preview">
+                                        <div id="tutorial-map-preview"></div>
+                                    </div>
+                                    <div class="visual-text" id="tutorial-visual-text">Haz clic para marcar tu ubicación
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tutorial-stats" id="tutorial-stats-container">
+                        <!-- Las estadísticas se generarán aquí desde JavaScript -->
+                    </div>
+
+                    <div class="tutorial-buttons">
+                        <button id="btn-start-game" class="primary-btn" data-i18n="button.startGame">Empezar
+                            partida</button>
+                        <button id="btn-back-to-modes" class="secondary-btn" data-i18n="button.backModes">Volver a
+                            modos</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA JUEGO -->
+        <section id="screen-game" class="screen">
+            <div class="game-layout">
+                <div class="map-stage">
+                <div id="map"></div>
+
+                <!-- Crosshair fijo en el centro - FUERA del mapa -->
+                <div id="map-crosshair"></div>
+
+                <div id="guess-map-wrapper">
+                    <div id="guess-map">
+                        <div id="guess-controls">
+                            <button id="guess-zoom-in" class="ctrl-btn">+</button>
+                            <button id="guess-zoom-out" class="ctrl-btn">−</button>
+                            <button id="guess-reset-size" class="ctrl-btn">⟲</button>
+                        </div>
+                    </div>
+                    <div class="map-credits">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></div>
+                </div>
+                </div>
+
+                <aside class="ui-panel">
+                    <h2 data-i18n="game.panelTitle">Juego</h2>
+                    <p id="current-mode-label" data-i18n="game.currentMode">Modo actual: (ninguno)</p>
+
+                    <div class="game-info">
+                        <p><span data-i18n="game.scoreLabel">Puntuación</span> <span id="score">0</span></p>
+                        <p><span data-i18n="game.roundLabel">Ronda</span> <span id="round">0 / 5</span></p>
+                        <p><span data-i18n="game.timeLabel">Tiempo</span> <span id="time">--</span></p>
+                    </div>
+
+                    <!-- Indicador de progreso por rondas -->
+                    <div id="round-dots" class="round-dots"></div>
+
+                    <!-- Vidas (modo Maratón) -->
+                    <div id="lives-display" class="lives-display" style="display:none;">
+                        <span class="lives-label">Vidas:</span>
+                        <span id="lives-hearts"></span>
+                    </div>
+
+                    <!-- Panel de resumen de rondas -->
+                    <div id="rounds-summary-panel"
+                        style="display: none; max-height: 300px; overflow-y: auto; margin-bottom: 12px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+                        <h3
+                            style="font-size: 0.85rem; margin-bottom: 12px; color: rgba(255,255,255,0.9); text-transform: uppercase; font-weight: 700;">
+                            Resumen</h3>
+                        <div id="rounds-summary-content"></div>
+                    </div>
+
+                    <button id="btn-center-map" class="primary-btn" data-i18n="button.centerMap">Volver al
+                        centro</button>
+                    <button id="btn-confirm-guess" class="primary-btn" data-i18n="button.confirm">Confirmar
+                        respuesta</button>
+                    <button id="btn-restart-game" class="primary-btn" style="display: none;"
+                        data-i18n="button.restartGame">Reiniciar partida</button>
+                    <p id="round-message" data-i18n="game.chooseModePrompt">Elige un modo y pulsa "Empezar partida".</p>
+                    <button id="btn-back-to-modes-from-game" class="secondary-btn" data-i18n="button.changeMode">Cambiar
+                        de modo</button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- PANTALLA TRIVIAL -->
+        <section id="screen-trivial" class="screen">
+            <div class="trivial-container">
+                <div class="trivial-header">
+                    <h2 data-i18n="trivia.title">Modo Trivial</h2>
+                    <div class="trivial-info">
+                        <div class="trivial-score">
+                            <span class="score-label" data-i18n="trivia.pointsLabel">Puntos:</span>
+                            <span id="trivial-score" class="score-value">0</span>
+                        </div>
+                        <div class="trivial-progress">
+                            <div id="trivial-progress-bar" class="progress-bar">
+                                <div id="trivial-progress-fill" class="progress-fill"></div>
+                            </div>
+                            <span id="trivial-counter" class="progress-counter">1/10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="trivial-content">
+                    <!-- SELECTOR DE SUBMODO TRIVIAL -->
+                    <div id="trivial-submode-select" class="trivial-submode-select">
+                        <div class="trivial-submode-header">
+                            <h3 data-i18n="trivia.selectMode">Elige tipo de Trivial</h3>
+                        </div>
+                        <div class="trivial-submode-grid">
+                            <button class="trivial-submode-btn" data-submode="orientacion">
+                                <span class="submode-icon">🧭</span>
+                                <span class="submode-name" data-i18n="trivia.submode.orientacion">Orientación</span>
+                            </button>
+                            <button class="trivial-submode-btn" data-submode="cultura">
+                                <span class="submode-icon">🏛️</span>
+                                <span class="submode-name" data-i18n="trivia.submode.cultura">Cultura</span>
+                            </button>
+                            <button class="trivial-submode-btn" data-submode="geografia">
+                                <span class="submode-icon">🗺️</span>
+                                <span class="submode-name" data-i18n="trivia.submode.geografia">Geografía</span>
+                            </button>
+                            <button class="trivial-submode-btn" data-submode="deporte">
+                                <span class="submode-icon">⚽</span>
+                                <span class="submode-name" data-i18n="trivia.submode.deporte">Deporte</span>
+                            </button>
+                            <button class="trivial-submode-btn" data-submode="emergencias">
+                                <span class="submode-icon">🚨</span>
+                                <span class="submode-name" data-i18n="trivia.submode.emergencias">Emergencias</span>
+                            </button>
+                            <button class="trivial-submode-btn" data-submode="aleatorio">
+                                <span class="submode-icon">🎲</span>
+                                <span class="submode-name" data-i18n="trivia.submode.aleatorio">Aleatorio</span>
+                            </button>
+                        </div>
+                        <button id="btn-trivial-submode-back" class="secondary-btn"
+                            data-i18n="button.backModes">Volver</button>
+                    </div>
+
+                    <div id="trivial-question-box" class="question-box">
+                        <h3 id="trivial-question" data-i18n="trivia.loadingQuestion">Cargando pregunta...</h3>
+                        <div id="trivial-media" class="trivial-media-wrapper"
+                            style="display: none; justify-content: center; margin-bottom: 20px;">
+                            <img id="trivial-flag" class="trivial-flag-img" alt="" src=""
+                                style="max-width: 200px; max-height: 150px; object-fit: contain;">
+                        </div>
+                        <div id="trivial-options" class="options-grid"></div>
+                        <div id="trivial-timer" class="timer" style="display: none;"></div>
+                        <button id="btn-trivial-back-question" class="secondary-btn" data-i18n="button.backModes"
+                            style="margin-top: 20px;">Volver</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== SETTINGS MODAL START ===== -->
+    <div id="settings-modal" class="settings-overlay" style="display: none;">
+        <div class="settings-modal-content">
+            <div class="settings-header">
+                <h2 data-i18n="settings.title">Ajustes</h2>
+                <button class="settings-close-btn" id="settings-close-btn">&times;</button>
+            </div>
+
+            <div class="settings-body">
+                <!-- Tabs Navigation -->
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="general"
+                        data-i18n="settings.tab.general">General</button>
+                    <button class="settings-tab" data-tab="gameplay" data-i18n="settings.tab.gameplay">Juego</button>
+                    <button class="settings-tab" data-tab="controls"
+                        data-i18n="settings.tab.controls">Controles</button>
+                    <button class="settings-tab" data-tab="audio" data-i18n="settings.tab.audio">Audio</button>
+                    <button class="settings-tab" data-tab="accessibility"
+                        data-i18n="settings.tab.accessibility">Accesibilidad</button>
+                </div>
+
+                <!-- Tab Panels -->
+                <div class="settings-panels">
+                    <!-- General Panel -->
+                    <div class="settings-panel active" data-panel="general">
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.general.theme">Tema</span>
+                                <select id="setting-theme" class="settings-select">
+                                    <option value="auto" data-i18n="settings.general.theme.auto">Automático</option>
+                                    <option value="light" data-i18n="settings.general.theme.light">Claro</option>
+                                    <option value="dark" data-i18n="settings.general.theme.dark">Oscuro</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.general.language">Idioma</span>
+                                <select id="setting-language" class="settings-select">
+                                    <option value="es">Español</option>
+                                    <option value="ca" disabled>Català (Próximamente)</option>
+                                    <option value="en" disabled>English (Coming soon)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.general.animations">Animaciones de interfaz</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-animations" checked>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Gameplay Panel -->
+                    <div class="settings-panel" data-panel="gameplay">
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.gameplay.timer">Temporizador por ronda</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-timer-enabled" checked>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+
+                        <div class="settings-group" id="timer-seconds-group">
+                            <label class="settings-label">
+                                <span><span data-i18n="settings.gameplay.timerSeconds">Segundos por ronda</span>:
+                                    <strong id="timer-seconds-value">30</strong></span>
+                                <input type="range" id="setting-timer-seconds" class="settings-slider" min="10"
+                                    max="120" value="30" step="10">
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.gameplay.difficulty">Dificultad</span>
+                                <select id="setting-difficulty" class="settings-select">
+                                    <option value="easy" data-i18n="settings.gameplay.difficulty.easy">Fácil</option>
+                                    <option value="normal" data-i18n="settings.gameplay.difficulty.normal">Normal
+                                    </option>
+                                    <option value="hard" data-i18n="settings.gameplay.difficulty.hard">Difícil</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="settings-group settings-group-disabled">
+                            <label class="settings-label">
+                                <span data-i18n="settings.gameplay.hints">Pistas activadas <span class="settings-coming-soon">Próximamente</span></span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-hints-enabled" disabled>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+
+                        <div class="settings-group settings-group-disabled" id="hints-max-group" style="display:none;">
+                            <label class="settings-label">
+                                <span><span data-i18n="settings.gameplay.hintsMax">Pistas máximas por partida</span>:
+                                    <strong id="hints-max-value">3</strong></span>
+                                <input type="range" id="setting-hints-max" class="settings-slider" min="1" max="10"
+                                    value="3" step="1" disabled>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.gameplay.confirmExit">Confirmar al salir de partida</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-confirm-exit" checked>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Controls Panel -->
+                    <div class="settings-panel" data-panel="controls">
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span><span data-i18n="settings.controls.zoomSensitivity">Sensibilidad de zoom</span>:
+                                    <strong id="zoom-sensitivity-value">1.0x</strong></span>
+                                <input type="range" id="setting-zoom-sensitivity" class="settings-slider" min="0.5"
+                                    max="2.0" value="1.0" step="0.1">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Audio Panel -->
+                    <div class="settings-panel" data-panel="audio">
+                        <div class="settings-coming-soon-banner">
+                            El sistema de audio está en desarrollo. Estas opciones no tienen efecto aún.
+                        </div>
+                        <div class="settings-group settings-group-disabled">
+                            <label class="settings-label">
+                                <span><span data-i18n="settings.audio.volumeMaster">Volumen general</span>: <strong
+                                        id="volume-master-value">70%</strong></span>
+                                <input type="range" id="setting-volume-master" class="settings-slider" min="0" max="100"
+                                    value="70" step="5" disabled>
+                            </label>
+                        </div>
+
+                        <div class="settings-group settings-group-disabled">
+                            <label class="settings-label">
+                                <span data-i18n="settings.audio.music">Música de fondo</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-music-enabled" disabled>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+
+                        <div class="settings-group settings-group-disabled">
+                            <label class="settings-label">
+                                <span data-i18n="settings.audio.sfx">Efectos de sonido</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-sfx-enabled" disabled>
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Accessibility Panel -->
+                    <div class="settings-panel" data-panel="accessibility">
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.accessibility.fontSize">Tamaño de texto</span>
+                                <select id="setting-font-size" class="settings-select">
+                                    <option value="small" data-i18n="settings.accessibility.fontSize.small">Pequeño
+                                    </option>
+                                    <option value="medium" data-i18n="settings.accessibility.fontSize.medium">Mediano
+                                    </option>
+                                    <option value="large" data-i18n="settings.accessibility.fontSize.large">Grande
+                                    </option>
+                                    <option value="xlarge" data-i18n="settings.accessibility.fontSize.xlarge">Muy grande
+                                    </option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.accessibility.highContrast">Alto contraste</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-high-contrast">
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+
+                        <div class="settings-group">
+                            <label class="settings-label">
+                                <span data-i18n="settings.accessibility.reduceMotion">Reducir movimiento</span>
+                                <label class="settings-toggle">
+                                    <input type="checkbox" id="setting-reduce-motion">
+                                    <span class="settings-toggle-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-footer">
+                <button class="settings-btn settings-btn-secondary" id="settings-reset-btn"
+                    data-i18n="settings.button.reset">Restaurar valores por
+                    defecto</button>
+                <button class="settings-btn settings-btn-primary" id="settings-save-btn"
+                    data-i18n="settings.button.save">Guardar cambios</button>
+            </div>
+        </div>
+    </div>
+    <!-- ===== SETTINGS MODAL END ===== -->
+
+    <!-- ===== CREDITS MODAL START ===== -->
+    <div id="credits-modal" class="modal">
+        <div class="modal-content credits-modal-content">
+            <button class="modal-close" id="credits-modal-close">✕</button>
+            <div class="credits-modal-header">
+                <h2>Créditos</h2>
+            </div>
+            <div class="credits-modal-body">
+                <div class="credits-section">
+                    <h3>Desarrollo</h3>
+                    <p><strong>Creador Principal:</strong> Victor Miralles Sole</p>
+                    <p><strong>Versión:</strong> 1.1.0</p>
+                </div>
+
+                <div class="credits-section">
+                    <h3>Tecnologías Utilizadas</h3>
+                    <ul>
+                        <li><strong>Leaflet.js</strong> - Mapas interactivos</li>
+                        <li><strong>OpenStreetMap</strong> - Datos de mapas</li>
+                        <li><strong>PNOA (IGN)</strong> - Fotografía aérea de España</li>
+                        <li><strong>Esri World Imagery</strong> - Imágenes de reserva</li>
+                        <li><strong>Vanilla JavaScript</strong> - Frontend</li>
+                    </ul>
+                </div>
+
+                <div class="credits-section">
+                    <h3>Fuentes de Datos</h3>
+                    <p>© OpenStreetMap contributors</p>
+                    <p>© Esri</p>
+                    <p>Ortofotos y coordenadas: PNOA e IGN, CC BY 4.0 scne.es</p>
+                    <p>Municipios y población: elaboración propia con datos del INE (www.ine.es)</p>
+                    <p>Recopilación: codeforspain y cristianemek/datos-referencia (CC BY 4.0)</p>
+                    <p><strong>Privacidad:</strong> los mapas se cargan del IGN, de OpenStreetMap y, si el IGN falla, de Esri; esos servicios reciben tu dirección IP. Los récords y ajustes solo se guardan en tu navegador.</p>
+                </div>
+
+                <div class="credits-section">
+                    <h3>Agradecimientos</h3>
+                    <p>Gracias a todos los que han contribuido con feedback y sugerencias.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ===== CREDITS MODAL END ===== -->
+
+    <!-- Leaflet JS -->
+    <script defer src="vendor/leaflet/leaflet.js"></script>
+
+    <!-- Datos del juego -->
+    <script defer src="data/datos-municipios.js"></script>
+    <script defer src="data/datos-aeropuertos.js"></script>
+    <script defer src="data/datos-hospitales.js"></script>
+    <script defer src="data/datos-trivial.js"></script>
+    <script defer src="data/datos-paises.js"></script>
+
+    <!-- Modular Scripts (in dependency order) -->
+    <script defer src="js/00-bootstrap.js"></script>
+    <script defer src="js/01-i18n.js"></script>
+    <script defer src="js/02-settings.js"></script>
+    <script defer src="js/10-data-init.js"></script>
+    <script defer src="js/20-ui-screens.js"></script>
+    <script defer src="js/30-map.js"></script>
+    <script defer src="js/40-game-core.js"></script>
+    <script defer src="js/60-trivia.js"></script>
+    <script defer src="js/70-trivial-global.js"></script>
+    <script defer src="js/99-main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+/* ============================================
+   GAME.CSS — panel de juego y marcadores
+   Sin backdrop-filter: un desenfoque encima de un
+   mapa que se mueve obliga a recomponer cada frame.
+   ============================================ */
+
+.ui-panel {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 236px;
+    padding: 14px;
+    background: rgba(16, 40, 58, 0.94);
+    border: 1px solid var(--linea);
+    border-radius: var(--r-panel);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 400;
+    max-height: calc(100% - 250px);
+    min-height: 0;
+    overflow-y: auto;
+    contain: layout paint;
+}
+
+.ui-panel h2 {
+    display: none;
+}
+
+.ui-panel p {
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    line-height: 1.4;
+}
+
+#current-mode-label {
+    font-family: var(--fuente-titulo);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--texto);
+    line-height: 1.1;
+}
+
+.game-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--linea-suave);
+    border-bottom: 1px solid var(--linea-suave);
+    padding: 8px 0;
+}
+
+.game-info p {
+    display: flex;
+    flex-direction: column-reverse;
+    font-size: 0.78rem;
+    color: var(--texto-suave);
+}
+
+.game-info p > span:last-child {
+    font-family: var(--fuente-titulo);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--texto);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+#score {
+    color: var(--meseta) !important;
+}
+
+.ui-panel .primary-btn,
+.ui-panel .secondary-btn {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.92rem;
+}
+
+#btn-center-map {
+    background: transparent;
+    color: var(--texto);
+    border-color: var(--linea);
+}
+
+#btn-center-map:hover {
+    border-color: var(--texto-suave);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+#btn-back-to-modes-from-game {
+    border-color: transparent;
+    color: var(--texto-suave);
+    padding: 6px 12px;
+}
+
+#btn-back-to-modes-from-game:hover {
+    color: var(--texto);
+    background: transparent;
+}
+
+#round-message {
+    font-size: 0.88rem;
+    color: var(--texto);
+    padding: 6px 0 6px 10px;
+    border-left: 2px solid var(--meseta);
+}
+
+/* Rondas */
+.round-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.round-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--linea);
+}
+
+.round-dot.completed {
+    background: var(--pino);
+}
+
+.round-dot.active {
+    background: var(--meseta);
+}
+
+/* Vidas (Maratón) */
+.lives-display {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lives-label {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.life-heart {
+    font-size: 1.05rem;
+}
+
+.life-heart.lost {
+    opacity: 0.2;
+    filter: grayscale(1);
+}
+
+/* Temporizador en los últimos 10 s */
+#time.timer-warning {
+    color: var(--baliza) !important;
+    animation: blink 1s steps(2, jump-none) infinite;
+}
+
+/* Resumen de rondas dentro del panel */
+#rounds-summary-panel {
+    background: transparent !important;
+    padding: 0 !important;
+}
+
+#rounds-summary-panel h3 {
+    font-family: var(--fuente-titulo) !important;
+    font-size: 1.1rem !important;
+    text-transform: none !important;
+    color: var(--texto) !important;
+}
+
+/* Marcadores de Leaflet */
+.custom-marker,
+.custom-marker-small,
+.arrow-marker-direction {
+    background: none !important;
+    border: none !important;
+}
+
+#guess-map .leaflet-control-container {
+    pointer-events: none;
+}
+
+.leaflet-container {
+    font-family: var(--fuente);
+}
+
+.leaflet-popup-content-wrapper {
+    border-radius: var(--r-control);
+}
+
+/* Panel de resultado por ronda (creado en 30-map.js) */
+#round-result-panel {
+    font-family: var(--fuente);
+}

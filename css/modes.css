@@ -1,0 +1,428 @@
+/* ============================================
+   MODES.CSS — bienvenida, modos, tutorial
+   ============================================ */
+
+/* ===== BIENVENIDA ===== */
+
+.welcome-container {
+    width: 100%;
+    max-width: 1040px;
+    padding: 48px 40px;
+    margin: auto;
+}
+
+.welcome-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 56px;
+    align-items: end;
+    animation: rise 320ms ease-out;
+}
+
+.welcome-title {
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--texto);
+}
+
+.welcome-title::after {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 6px;
+    margin-top: 20px;
+    background: var(--meseta);
+}
+
+.welcome-subtitle {
+    margin-top: 20px;
+    font-size: 1.2rem;
+    color: var(--texto-suave);
+    max-width: 34ch;
+}
+
+.welcome-actions {
+    margin-top: 32px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.btn-welcome {
+    background: var(--meseta);
+    color: var(--texto-tinta);
+    border: none;
+    padding: 14px 36px;
+    border-radius: var(--r-control);
+    font-family: var(--fuente-titulo);
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--rapida);
+}
+
+.btn-welcome:hover {
+    background: var(--meseta-hover);
+}
+
+.btn-welcome:active {
+    transform: translateY(1px);
+}
+
+.welcome-hint {
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+/* Leyenda, como la de un mapa */
+.welcome-legend {
+    border: 1px solid var(--linea);
+    border-radius: var(--r-panel);
+    background: rgba(16, 40, 58, 0.7);
+    padding: 20px 22px;
+}
+
+.welcome-legend h2 {
+    font-size: 1.1rem;
+    color: var(--texto-suave);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.welcome-legend ul {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+}
+
+.welcome-legend li {
+    display: grid;
+    grid-template-columns: 14px 3.6rem 1fr;
+    gap: 12px;
+    align-items: baseline;
+}
+
+.legend-key {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    align-self: center;
+}
+
+.legend-key.k-municipio { background: var(--meseta); }
+.legend-key.k-aero { background: var(--cielo); }
+.legend-key.k-hospital { background: var(--baliza); }
+.legend-key.k-mundo { background: var(--pino); }
+
+.legend-num {
+    font-family: var(--fuente-titulo);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.legend-text {
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+}
+
+/* ===== MODOS ===== */
+
+.modes-content {
+    width: 100%;
+    max-width: 1040px;
+    padding: 40px;
+    margin: auto;
+}
+
+.modes-content > h2 {
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+}
+
+.modes-content > p {
+    color: var(--texto-suave);
+    font-size: 1.1rem;
+    margin: 4px 0 28px;
+}
+
+.modes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.mode-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+    padding: 18px 20px 20px;
+    background: var(--tinta-2);
+    border: 1px solid var(--linea);
+    border-left: 4px solid var(--linea);
+    border-radius: var(--r-panel);
+    cursor: pointer;
+    transition: border-color var(--rapida), background-color var(--rapida);
+}
+
+.mode-btn:hover {
+    background: var(--tinta-3);
+    border-left-color: var(--meseta);
+}
+
+.mode-btn:active {
+    transform: translateY(1px);
+}
+
+.mode-btn:disabled {
+    cursor: not-allowed;
+}
+
+/* Código de color por tipo de modo, como en la leyenda */
+.mode-btn[data-mode="aeropuertos"] { border-left-color: var(--cielo); }
+.mode-btn[data-mode="hospitales"] { border-left-color: var(--baliza); }
+.mode-btn[data-mode="trivialGlobal"],
+.mode-btn[data-mode="banderas"] { border-left-color: var(--pino); }
+.mode-btn[data-mode]:hover { border-left-color: var(--meseta); }
+
+.mode-btn-text {
+    font-family: var(--fuente-titulo);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--texto);
+}
+
+.mode-btn-desc {
+    font-size: 0.92rem;
+    color: var(--texto-suave);
+    line-height: 1.45;
+}
+
+/* Ajustes: no es un modo, va aparte y más discreto */
+#btn-open-settings {
+    background: transparent;
+    border-style: dashed;
+    border-left-width: 1px;
+}
+
+#btn-open-settings:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: var(--texto-suave);
+}
+
+/* Pie: créditos y soporte */
+.credits-support-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--linea-suave);
+    margin-bottom: 20px;
+}
+
+.info-box-header {
+    margin-bottom: 6px;
+}
+
+.info-box-header h3 {
+    font-size: 1.15rem;
+    color: var(--texto);
+}
+
+.info-box-icon {
+    display: none;
+}
+
+.info-box-content p {
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    margin: 2px 0;
+}
+
+.info-box-content strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+.credits-link,
+.support-btn {
+    display: inline-block;
+    margin-top: 8px;
+    margin-right: 8px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--texto);
+    text-decoration: none;
+    border: 1px solid var(--linea);
+    border-radius: var(--r-control);
+    transition: border-color var(--rapida);
+}
+
+.credits-link:hover,
+.support-btn:hover {
+    border-color: var(--meseta);
+}
+
+.support-buttons {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* ===== TUTORIAL ===== */
+
+.tutorial-wrapper {
+    width: 100%;
+    max-width: 1040px;
+    padding: 40px;
+    margin: auto;
+}
+
+.tutorial-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.tutorial-mode-label {
+    color: var(--meseta);
+    font-family: var(--fuente-titulo);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.tutorial-header h2 {
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+}
+
+.tutorial-main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+}
+
+.tutorial-text h3 {
+    font-family: var(--fuente);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--texto-suave);
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+
+.tutorial-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.tutorial-step {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 14px;
+}
+
+.step-number {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--meseta);
+    border-radius: 50%;
+    color: var(--meseta);
+    font-family: var(--fuente-titulo);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.step-text h4 {
+    font-size: 1.25rem;
+    margin-bottom: 2px;
+}
+
+.step-text p {
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+}
+
+.visual-box {
+    border: 1px solid var(--linea);
+    border-radius: var(--r-panel);
+    overflow: hidden;
+    background: var(--tinta-2);
+}
+
+.map-preview,
+#tutorial-map-preview {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+}
+
+.visual-text {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    border-top: 1px solid var(--linea-suave);
+}
+
+.tutorial-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--linea-suave);
+    border-bottom: 1px solid var(--linea-suave);
+}
+
+.stat-item {
+    padding: 14px 0;
+}
+
+.stat-item + .stat-item {
+    padding-left: 20px;
+    border-left: 1px solid var(--linea-suave);
+}
+
+.stat-value {
+    font-family: var(--fuente-titulo);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--texto-suave);
+    font-size: 0.9rem;
+}
+
+.tutorial-timer-settings {
+    display: none;
+}
+
+.tutorial-timer-settings.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tutorial-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.tutorial-buttons .primary-btn {
+    padding: 12px 28px;
+    font-size: 1.05rem;
+}
+
+.tutorial-buttons .secondary-btn {
+    padding: 12px 20px;
+    font-size: 1.05rem;
+}
